@@ -37,3 +37,15 @@ Casos límite que siempre se prueban: sin conexión, campos vacíos, textos muy 
 | 11 | Las dependencias no tienen vulnerabilidades críticas | `npm audit --omit=dev` |
 
 Registra en `docs/revision-seguridad.md` cada punto como Cumple / No cumple / No aplica, con evidencia.
+
+## Herramientas según la ruta (agregado en v1.2.0)
+
+| Qué probar | Ruta A0 (sin compilación) | Ruta A / B |
+|---|---|---|
+| Lógica pura (`js/core/`) | `node --test` (incluido en Node, sin instalar nada) | Vitest / Jest |
+| Esquema SQL y RLS | `bash scripts/probar_sql_local.sh schema.sql pruebas.sql` | Igual |
+| Flujos completos por perfil | Playwright o una prueba manual guiada con capturas | Igual |
+| Secretos | `python3 scripts/revisar_secretos.py app/` | Igual |
+| Instalabilidad PWA | `python3 scripts/verificar_pwa.py app/` | — |
+
+Casos de seguridad que siempre se prueban con la base de datos: una clienta no ve pedidos ajenos, no puede cambiar su rol, no puede insertar pedidos directamente (solo por la función), no puede cambiar estados; el personal no puede quitar a la última administradora; cancelar devuelve el stock.

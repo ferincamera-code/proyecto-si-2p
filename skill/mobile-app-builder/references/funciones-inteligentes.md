@@ -30,3 +30,21 @@ Propón 2 o 3 funciones que resuelvan el problema principal del negocio, no las 
 4. No envíes datos personales a la API si no son necesarios; anonimiza cuando se pueda.
 5. Ten un comportamiento de respaldo si la IA falla (mensaje claro, opción manual).
 6. Registra el costo estimado por llamada en `docs/decisiones.md`.
+
+## Patrón recomendado: contexto precalculado (agregado en v1.2.0)
+
+Para asistentes que responden sobre los datos del negocio (stock, ventas, más vendidos):
+
+1. **Calcula en código** los agregados que la IA necesitará: inventario por variante, ventas por período y canal, rankings y recomendaciones. Son funciones puras con pruebas automáticas.
+2. **Envía al modelo un JSON compacto** con esos datos y la pregunta, con la instrucción de usar *solo* ese contexto y decir cuando no puede responder.
+3. **No envíes datos personales** de clientes en el contexto: no los necesita para responder sobre inventario o ventas.
+4. **Limita el tamaño** del contexto (p. ej. 60 KB) y el número de consultas por persona al día.
+5. **Modo sin IA:** con las mismas funciones puras, responde por reglas las preguntas frecuentes. Sirve para la demostración y como respaldo si la API falla.
+
+Ventajas frente a dejar que el modelo consulte la base de datos con *function calling*: una sola llamada, menos puntos de falla, cifras exactas y menor costo. Conviene cambiar a *function calling* cuando los datos ya no caben en el contexto.
+
+## Notas por proveedor
+
+- **Gemini (Google AI Studio):** tiene nivel gratuito. Usa un alias como `gemini-flash-lite-latest` en una variable de entorno, para no tener que cambiar el código cuando Google retire un modelo. Los modelos recientes ya no usan `temperature`, `top_p` ni `top_k`: no los envíes. Endpoint: `POST https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent` con el encabezado `x-goog-api-key`.
+- **Claude (Anthropic) / OpenAI:** de pago desde la primera llamada; fija un tope de gasto en la consola del proveedor.
+- Antes de empezar, **verifica los nombres de modelo vigentes** en la documentación oficial: cambian varias veces al año.

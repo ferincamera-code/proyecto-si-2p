@@ -24,6 +24,15 @@ SKIP_FILES = {".env.example", "package-lock.json", "yarn.lock", "pnpm-lock.yaml"
 EXTS = {".js", ".jsx", ".ts", ".tsx", ".json", ".html", ".env", ".mjs", ".cjs", ".yml", ".yaml", ".md", ".txt", ".xml", ".gradle", ".properties", ".dart", ".kt", ".java", ".swift", ".plist"}
 
 
+COMMENT_PREFIXES = ("//", "#", "--", "/*", "*", "<!--")
+
+
+def is_comment(line):
+    """Una mención de 'service_role' en un comentario es una advertencia, no una clave.
+    Las claves reales (sk-..., AIza..., etc.) se reportan aunque estén en un comentario."""
+    return line.strip().startswith(COMMENT_PREFIXES)
+
+
 def scan(root):
     findings = []
     for dirpath, dirnames, filenames in os.walk(root):
@@ -39,7 +48,7 @@ def scan(root):
                 with open(path, encoding="utf-8", errors="ignore") as fh:
                     for lineno, line in enumerate(fh, 1):
                         for label, pat in PATTERNS.items():
-                            if backend and label == "Supabase service_role en el cliente":
+                            if label == "Supabase service_role en el cliente" and (backend or is_comment(line)):
                                 continue
                             if re.search(pat, line):
                                 findings.append((path, lineno, label, line.strip()[:120]))
