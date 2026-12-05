@@ -8,7 +8,7 @@ Equipo: Valeska Montecé y Fernanda Inca.
 ├── skill/mobile-app-builder/   # El skill (Producto 1), versión 1.3.0
 └── docs/                       # Evidencia del uso del skill con Marielisa Taller de Modas
     ├── caso-negocio.md / .pdf  # Etapa 1
-    ├── historias-usuario.md    # Etapa 2 (20 historias, 9 en el MVP)
+    ├── historias-usuario.md    # Etapa 2 (20 historias, 15 en el MVP)
     ├── mapa-pantallas.md       # Etapa 3
     ├── arquitectura.md         # Etapa 3
     ├── prototipo/              # Etapa 3: index.html (abrir en el navegador) e imágenes en img/
