@@ -1,0 +1,9 @@
+{
+  "name": "marielisa-app",
+  "private": true,
+  "type": "module",
+  "description": "Marielisa App (PWA sin compilación). No hay dependencias: este archivo solo indica a Node que los .js son módulos ES para ejecutar las pruebas.",
+  "scripts": {
+    "test": "node --test --experimental-strip-types \"app/tests/*.test.js\""
+  }
+}
