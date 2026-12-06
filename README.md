@@ -6,17 +6,45 @@ Equipo: Valeska Montecé y Fernanda Inca.
 ```
 .
 ├── skill/mobile-app-builder/   # El skill (Producto 1), versión 1.3.0
+├── mobile/                     # Marielisa App (Producto 2): React Native + Expo SDK 54, se prueba con Expo Go
+│   ├── App.js                  # arranque, acceso por perfil, encabezado y barra inferior
+│   ├── assets/                 # íconos y las 16 fotos de las prendas
+│   └── src/
+│       ├── core/               # lógica pura (stock, ventas, pedidos, alertas, asistente por reglas, permisos)
+│       ├── navigation/         # pantallas y reglas de acceso
+│       ├── services/           # datos: local.js (modo demostración) y cloud.js (Supabase)
+│       ├── screens/            # una pantalla por archivo (P1–P22)
+│       └── ui/                 # componentes, colores y fotos
+├── web/                        # página pública con la política de privacidad (Cloudflare)
+├── supabase/                   # schema.sql, 96 pruebas SQL de RLS, catálogo inicial y Edge Function "assistant" (Gemini)
+├── tests/                      # 91 pruebas automáticas (node --test)
+├── tests-e2e/expo-web/         # recorrido automático de las 22 pantallas en un navegador
+├── .github/workflows/          # ejecuta las pruebas en GitHub Actions, sin terminal
 └── docs/                       # Evidencia del uso del skill con Marielisa Taller de Modas
     ├── caso-negocio.md / .pdf  # Etapa 1
-    ├── historias-usuario.md    # Etapa 2 (20 historias, 15 en el MVP)
+    ├── historias-usuario.md    # Etapa 2 (20 historias, 15 en el MVP, con compras de clientas)
     ├── mapa-pantallas.md       # Etapa 3
-    ├── arquitectura.md         # Etapa 3
+    ├── arquitectura.md         # Etapa 3 (Ruta B: Expo SDK 54 y Expo Go)
     ├── prototipo/              # Etapa 3: index.html (abrir en el navegador) e imágenes en img/
+    ├── decisiones.md           # Etapa 4
+    ├── configuracion-nube.md   # Guía sin terminal: GitHub, Expo Snack, túnel, Supabase, Gemini y la política
+    ├── plan-pruebas.md         # Etapa 5: resultados, trazabilidad y prueba manual con Expo Go
+    ├── revision-seguridad.md   # Etapa 5
     ├── bitacora-ia.md          # Prompts, resultados, errores del agente y mejoras del skill
-    └── evidencia/              # Capturas: el skill se activa solo y funciona con otro negocio
+    └── evidencia/              # Capturas del skill; etapa5/ (app Expo) y etapa5-pwa/ (versión anterior)
 ```
 
-La app (Producto 2), en `mobile/` con React Native + Expo SDK 54 para probarla con Expo Go, se agrega en el Avance 2.
+## Ver la app
+
+- **En el teléfono, con Expo Go:** importen la carpeta `mobile/` en **Expo Snack** y escaneen el QR (pasos en `docs/configuracion-nube.md`, sección 2). Expo SDK 54, la versión de Expo Go de la App Store y Google Play.
+- **En clase, con un computador:** `cd mobile && npm install && npx expo start --tunnel` (sección 3 de la guía).
+- **Modo demostración:** viene activado (`mobile/src/config.js` → `DEMO: true`). Usa datos ficticios guardados en el teléfono y las 16 prendas reales con sus fotos. En "Ingresar" hay botones para entrar como administradora, vendedora, encargada o clienta (contraseña `demo1234`); se puede crear una cuenta de clienta y hacer un pedido completo. El código para recuperar contraseña en la demostración es `123456`.
+- **Política de privacidad pública:** `web/privacidad.html`, publicada en Cloudflare (`wrangler.jsonc`).
+- **Versión anterior (PWA):** se retiró el 06/12/2026 porque el profesor exige probar con Expo Go; está en el historial de GitHub.
+
+## Pruebas
+
+GitHub → pestaña **Actions** → "Pruebas de Marielisa App" (se ejecuta con cada cambio: pruebas de Node, secretos, SQL, concurrencia y recorrido de pantallas). En un computador con Node 22: `npm test`.
 
 ## Instalar el skill
 

@@ -1,0 +1,9 @@
+{
+  // Publica solo la carpeta web (política de privacidad) como sitio estático en Cloudflare.
+  // La app ya no es una PWA: se prueba con Expo Go (carpeta mobile/).
+  "name": "proyecto-si-2p",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./web"
+  }
+}

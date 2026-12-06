@@ -1,0 +1,9 @@
+{
+  "name": "proyecto-si-2p",
+  "private": true,
+  "type": "module",
+  "description": "Raíz del repositorio. La app está en mobile/ (Expo SDK 54); este archivo solo sirve para ejecutar las pruebas automáticas desde la raíz (GitHub Actions).",
+  "scripts": {
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types \"tests/*.test.js\""
+  }
+}

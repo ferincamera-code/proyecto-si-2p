@@ -1,0 +1,13 @@
+/* Public pages of Marielisa App (privacy policy). Brand color: SUPUESTO. */
+:root { --brand: #8b3a62; --ink: #241a1f; --muted: #6e6268; --line: #e7dfe3; --bg: #faf7f8; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+body { margin: 0; }
+main { max-width: 680px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.4rem; margin: 6px 0 2px; color: var(--brand); }
+a { color: var(--brand); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 14px 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+.center { text-align: center; }
+.policy h2 { font-size: 1.05rem; margin: 18px 0 6px; }
+.policy p, .policy li { font-size: .95rem; line-height: 1.55; }
+.policy .todo { background: #fff3cd; padding: 0 4px; border-radius: 4px; }
+.steps li { margin-bottom: 8px; line-height: 1.5; }
