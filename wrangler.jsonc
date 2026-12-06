@@ -1,8 +1,0 @@
-{
-  // Publica solo la carpeta app como sitio estático en Cloudflare
-  "name": "proyecto-si-2p",
-  "compatibility_date": "2025-12-01",
-  "assets": {
-    "directory": "./app"
-  }
-}
