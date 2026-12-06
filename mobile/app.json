@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Marielisa",
+    "slug": "marielisa-app",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ec.marielisa.app"
+    },
+    "android": {
+      "package": "ec.marielisa.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#8b3a62"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Marielisa usa tus fotos para subir el comprobante de pago o la foto de una prenda.",
+          "cameraPermission": "Marielisa usa la cámara para tomar la foto de una prenda."
+        }
+      ]
+    ]
+  }
+}
