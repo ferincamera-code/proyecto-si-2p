@@ -1,0 +1,72 @@
+# Ejecuta las pruebas automáticas en GitHub, sin terminal: cada vez que se sube un cambio
+# (o desde la pestaña Actions → "Pruebas de Marielisa App" → Run workflow).
+name: Pruebas de Marielisa App
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pruebas de la lógica, del modo demostración, de Supabase simulado, de la navegación y de la Edge Function
+        run: npm test
+
+      - name: Revisión de secretos en el código
+        run: |
+          python3 skill/mobile-app-builder/scripts/revisar_secretos.py mobile/
+          python3 skill/mobile-app-builder/scripts/revisar_secretos.py supabase/
+          python3 skill/mobile-app-builder/scripts/revisar_secretos.py web/
+
+      - name: Esquema SQL y reglas de acceso (RLS) en PostgreSQL local
+        run: |
+          bash skill/mobile-app-builder/scripts/probar_sql_local.sh supabase/schema.sql supabase/pruebas.sql 2>&1 | tee sql.log
+          grep -c "PASS" sql.log
+          if grep -q "FAIL" sql.log; then echo "Hay pruebas SQL que fallaron"; exit 1; fi
+
+      - name: Dos vendedoras venden la última unidad al mismo tiempo
+        run: |
+          bash supabase/prueba_concurrencia.sh 2>&1 | tee conc.log
+          grep -q "Ya no hay stock" conc.log
+          grep -q "Stock final: 0 · ventas registradas: 1" conc.log
+
+  recorrido:
+    # Recorre las 22 pantallas con cada perfil en un navegador (la app Expo con piezas de reemplazo).
+    # No reemplaza la prueba con Expo Go en teléfonos reales.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar herramientas del recorrido
+        run: |
+          mkdir -p /tmp/tools && cd /tmp/tools && npm init -y >/dev/null
+          npm install --no-audit --no-fund esbuild@0.25 react@19.1.0 react-dom@19.1.0
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Compilar y recorrer
+        env:
+          NODE_PATH: /tmp/tools/node_modules
+        run: |
+          node tests-e2e/expo-web/build.mjs
+          (python3 -m http.server 8770 --directory tests-e2e/expo-web/out >/dev/null 2>&1 &)
+          sleep 2
+          python3 tests-e2e/expo-web/recorrido.py http://127.0.0.1:8770/index.html capturas
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-recorrido
+          path: capturas/
