@@ -1,7 +1,7 @@
 // Builds the Expo app for a normal browser with the stand-ins of shims/ (only for the automated
 // walkthrough). Needs esbuild, react and react-dom; run: node tests-e2e/expo-web/build.mjs
 import { createRequire } from 'node:module';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALIASES } from './modules.js';
@@ -17,6 +17,11 @@ const shimPlugin = {
   setup(b) {
     b.onResolve({ filter: /^react-native$/ }, () => ({ path: join(here, 'shims/react-native.js') }));
     b.onResolve({ filter: /.*/ }, (args) => (ALIASES[args.path] !== undefined ? { path: args.path, namespace: 'alias' } : undefined));
+    // The walkthrough always uses demo mode, even when src/config.js points to Supabase.
+    b.onLoad({ filter: /src[\\/]config\.js$/ }, (args) => ({
+      contents: readFileSync(args.path, 'utf8').replace(/DEMO:\s*false/, 'DEMO: true'),
+      loader: 'js',
+    }));
     b.onLoad({ filter: /.*/, namespace: 'alias' }, (args) => ({ contents: ALIASES[args.path], resolveDir: here, loader: 'js' }));
   },
 };
