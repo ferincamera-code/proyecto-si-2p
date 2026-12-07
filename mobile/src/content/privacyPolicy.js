@@ -217,8 +217,7 @@ export const PRIVACY_POLICY = [
         "text": "Datos del personal: mientras trabaje en el negocio y hasta "
       },
       {
-        "text": "[por confirmar: 1 año]",
-        "todo": true
+        "text": "1 año"
       },
       {
         "text": " después."
@@ -240,8 +239,7 @@ export const PRIVACY_POLICY = [
         "text": "Nombre y celular de clientas en las ventas y pedidos: hasta "
       },
       {
-        "text": "[por confirmar: 2 años]",
-        "todo": true
+        "text": "2 años"
       },
       {
         "text": " desde la compra. Las ventas sin datos personales se conservan para la contabilidad del negocio."
@@ -275,18 +273,14 @@ export const PRIVACY_POLICY = [
     "type": "p",
     "parts": [
       {
-        "text": "También puedes pedir acceder a tus datos, corregirlos, eliminarlos u oponerte a su uso. Escríbenos por WhatsApp al "
+        "text": "También puedes pedir acceder a tus datos, corregirlos, eliminarlos u oponerte a su uso. Escríbenos por mensaje directo a "
       },
       {
-        "text": "[número de WhatsApp del negocio]",
-        "todo": true
+        "text": "@marielisa.ec",
+        "bold": true
       },
       {
-        "text": " o al correo "
-      },
-      {
-        "text": "[correo del negocio]",
-        "todo": true
+        "text": " en Instagram"
       },
       {
         "text": " indicando tu nombre y tu celular. Responderemos en un plazo máximo de 15 días. Si no estás conforme con la respuesta, puedes acudir a la Superintendencia de Protección de Datos Personales."
