@@ -1,6 +1,6 @@
 # Guía paso a paso, sin terminal: GitHub, Expo Snack, Supabase, Gemini y la política publicada
 
-**Marielisa App (Expo SDK 54)** · 06/12/2026 · Todo se hace desde el navegador, salvo la alternativa opcional del paso 3 (túnel), que necesita un computador con Node. Tiempo estimado: 60 minutos.
+**Marielisa App (Expo SDK 54)** · 06/12/2026, actualizada el 07/12/2026 con lo aprendido al configurarla · Todo se hace desde el navegador, salvo la alternativa opcional del paso 3 (túnel), que necesita un computador con Node. Tiempo estimado: 60 minutos.
 Los nombres de los botones pueden cambiar un poco; si no encuentran uno, busquen la palabra en negrita.
 
 **Orden recomendado:** 1) subir el proyecto a GitHub → 2) abrir la app en **Expo Snack** en **modo demostración** (ya se puede ver con Expo Go) → 3) *(opcional)* túnel para una clase → 4) publicar la política de privacidad → 5) crear la base en Supabase → 6) Gemini y la función del asistente → 7) conectar la app a Supabase → 8) probar.
@@ -10,7 +10,7 @@ Los nombres de los botones pueden cambiar un poco; si no encuentran uno, busquen
 ## 1. Subir el proyecto a GitHub (web)
 
 1. Descarguen y descompriman `proyecto-si-2p-main.zip`.
-2. **El repositorio debe ser público** para que Snack lo pueda importar: en GitHub → **Settings** → **General** → al final, **Change visibility** → **Public**. (En el proyecto no hay claves secretas; la revisión de seguridad lo comprueba.)
+2. **El repositorio debe ser público** (la app toma de él las fotos de respaldo y Cloudflare publica la política): en GitHub → **Settings** → **General** → al final, **Change visibility** → **Public**. (En el proyecto no hay claves secretas; la revisión de seguridad lo comprueba.)
 3. **Borren la carpeta de la PWA**, que ya no se usa: abran la carpeta `app` en GitHub → botón **⋯** (arriba a la derecha) → **Delete directory** → **Commit changes**. Si su GitHub no muestra esa opción, abran cada archivo de `app/` y usen **⋯ → Delete file**. Hagan lo mismo con `tests-e2e/recorrido_por_perfil.py`. (Su código sigue en el historial de GitHub.)
 4. **Add file** → **Upload files** → arrastren desde la carpeta descomprimida: `mobile`, `tests`, `tests-e2e`, `web`, `docs`, `supabase`, `skill`, `package.json`, `wrangler.jsonc`, `.gitignore` y `README.md`. GitHub conserva las subcarpetas y reemplaza los archivos que ya existían.
 5. En **Commit changes** escriban `feat: app con Expo SDK 54 (Ruta B)` → **Commit changes**.
@@ -19,16 +19,17 @@ Los nombres de los botones pueden cambiar un poco; si no encuentran uno, busquen
 
 ## 2. Abrir la app en Expo Snack y en el teléfono (modo demostración)
 
-### 2.1 Importar el proyecto
-1. Creen una cuenta gratuita en **expo.dev** (**Sign up**); la usarán en Snack y en Expo Go.
-2. Abran **snack.expo.dev** e inicien sesión (arriba a la derecha).
-3. Busquen la opción **Import git repository** (en el menú del proyecto, el ícono **⋯** o el nombre del Snack arriba a la izquierda).
-4. Peguen la dirección de la carpeta `mobile` en GitHub, con la rama, por ejemplo:
-   `https://github.com/SU-USUARIO/proyecto-si-2p/tree/main/mobile`
-   → **Import**. Tarda unos segundos (incluye las 16 fotos).
-5. Abajo, en el selector de versión, confirmen que diga **Expo SDK 54.0.0** (lo toma de `mobile/package.json`). Si muestra otra versión, elijan 54.
-6. Si Snack muestra avisos de dependencias ("missing" o "version mismatch"), usen el botón que ofrece para **agregarlas o corregirlas**: Snack instala las versiones que corresponden a SDK 54.
-7. Pónganle nombre (por ejemplo `marielisa-app`) y **Save** (guardar). Así queda una dirección fija del tipo `https://snack.expo.dev/@su-cuenta/marielisa-app`.
+### 2.1 Subir el proyecto a Snack *(actualizado el 07/12/2026)*
+> **Import git repository está deshabilitado en Snack** ("Git imports have been temporarily disabled"). Por eso el código se sube arrastrando los archivos. Snack y GitHub quedan como **dos copias**: cada cambio se hace en los dos lugares (paso 2.4).
+
+1. Creen una cuenta gratuita en **expo.dev** (**Sign up**); la usarán en Snack y en Expo Go. *(Por indicación del profesor, esta cuenta reemplaza a la de Google Play.)*
+2. En GitHub: **Code → Download ZIP** y descompriman. Abran la carpeta `mobile`.
+3. Abran **snack.expo.dev**, inicien sesión y creen un Snack nuevo (**+ New Snack**).
+4. **Antes de subir nada**, borren los archivos de ejemplo del Snack (clic derecho o ⋮ → **Delete**): `components`, `assets` y `README.md`. `App.js` no se puede borrar: se reemplaza en el paso 6. *(Si no se borran, Snack renombra los nuevos como `App 1.js` o `assets 1` y la app sigue usando los de ejemplo.)*
+5. Seleccionen todo el contenido de `mobile` (**Cmd + A**) y arrástrenlo al panel de archivos de Snack. Debe decir "79 files imported successfully".
+6. Abran `App.js` y `package.json` en Snack y comprueben que sean los de la app (`// Marielisa App…` y `"name": "marielisa-app"`). Si no, ábranlos en GitHub → **Raw** → copiar todo → pegar en Snack.
+7. Abajo, en el selector de versión, elijan **Expo SDK 54.0.0**. Si Snack ofrece **agregar o corregir dependencias**, acepten (no acepten actualizaciones a otro SDK).
+8. Pónganle nombre `marielisa-app` y **Save**. Queda la dirección fija `https://snack.expo.dev/@ferincamera/marielisa-app`.
 
 ### 2.2 Abrirla con Expo Go
 1. En cada teléfono, instalen **Expo Go** desde la App Store o Google Play (es la versión para SDK 54).
@@ -42,8 +43,8 @@ Los nombres de los botones pueden cambiar un poco; si no encuentran uno, busquen
 - Dentro de Expo Go, los proyectos abiertos quedan en **Recently opened** para volver a entrar.
 - Pueden pegar el QR o el enlace en la presentación o en el aula virtual.
 
-### 2.4 Cuando cambien algo en GitHub
-Abran el Snack y revisen que tenga el cambio. Si no lo tiene, vuelvan a **Import git repository** con la misma dirección y **Save** sobre el mismo Snack. Los teléfonos ven la versión nueva al volver a abrirla (en Expo Go, sacudan el teléfono → **Reload**).
+### 2.4 Cuando cambien algo
+Como Snack no se sincroniza con GitHub, hagan **cada cambio en los dos lugares**: en GitHub (lápiz → **Commit changes**, o **Upload files** con las mismas carpetas) y en Snack (abrir el archivo en GitHub → **Raw** → copiar → pegar en el mismo archivo de Snack → **Save**). Los teléfonos ven la versión nueva al volver a abrirla (en Expo Go, sacudan el teléfono → **Reload**).
 
 > Snack también muestra una vista **Web** a la derecha: sirve para mirar rápido, pero la prueba que vale es en Expo Go.
 
@@ -63,6 +64,8 @@ Sirve si Snack falla o si quieren ver los cambios al instante. **Necesita un com
 
 La política está en `web/privacidad.html` y la app muestra el mismo texto.
 
+**Publicada:** https://proyecto-si-2p.ferincamera.workers.dev/privacidad.html (versión 1.0; contacto por Instagram @marielisa.ec; plazos 1 y 2 años).
+
 **Si ya tienen el proyecto en Cloudflare** (con `wrangler.jsonc`): no hagan nada más; al subir el `wrangler.jsonc` nuevo, Cloudflare publica la carpeta `web`. En 1–2 minutos, abran `https://SU-PROYECTO…/privacidad.html` (la misma dirección de antes más `/privacidad.html`).
 
 **Si es la primera vez:**
@@ -77,7 +80,7 @@ La política está en `web/privacidad.html` y la app muestra el mismo texto.
 ## 5. Crear la base de datos en Supabase (sin cambios respecto de la versión anterior)
 
 ### 5.1 Proyecto
-1. **supabase.com** → **Start your project** (inicien sesión con GitHub).
+1. **supabase.com** → **Start your project** (inicien sesión con GitHub). *(Proyecto creado el 06/12/2026: `marielisa-app`, región São Paulo, plan Free.)*
 2. **New project**: nombre `marielisa-app`, una contraseña de base de datos fuerte (guárdenla) y la región más cercana (São Paulo o East US). Plan **Free**. Esperen 1–2 minutos.
 
 ### 5.2 Tablas, reglas y funciones
@@ -92,9 +95,7 @@ La política está en `web/privacidad.html` y la app muestra el mismo texto.
    - **Email** activado.
    - **Allow new users to sign up**: **activado** (las clientas crean su cuenta; toda cuenta nueva nace como clienta).
    - **Confirm email**: **desactivado** (HU-02 C1, `SUPUESTO`). Si aparecen cuentas falsas, actívenlo.
-2. **Authentication** → **Emails** (o **Email Templates**) → **Reset Password** → en el mensaje, agreguen el código, por ejemplo:
-   `Tu código para crear una contraseña nueva en Marielisa App es: {{ .Token }}`
-   → **Save**. La app pide ese código de 6 dígitos (Expo Go no puede abrir el enlace de la web). Pueden borrar el enlace del mensaje.
+2. **Plantilla de recuperación de contraseña: no se puede editar en el plan gratuito.** Desde el 03/06/2026, los proyectos gratuitos que usan el correo de Supabase no pueden cambiar las plantillas (para enviar el código de 6 dígitos que pide la app) y ese correo solo llega a direcciones del equipo del proyecto. **Mientras tanto:** si una trabajadora olvida su contraseña, la administradora se la cambia en **Authentication → Users → ⋮ → Reset password / Update user**. La recuperación con código funciona completa en el modo demostración (código `123456`). **Para producción:** configurar un SMTP propio (**Authentication → Emails → SMTP Settings**, por ejemplo con Gmail y una contraseña de aplicación) y luego editar la plantilla **Reset Password** con `Tu código para crear una contraseña nueva en Marielisa App es: {{ .Token }}`.
 3. **URL Configuration:** ya no es necesario configurarla para la app.
 
 > El servicio de correo gratuito de Supabase envía pocos correos por hora; alcanza para probar. Para uso real conviene configurar un SMTP propio (**Authentication → Emails → SMTP Settings**).
@@ -153,7 +154,7 @@ update public.profiles p set role = 'inventory', full_name = 'Nombre Encargada' 
   SUPABASE_ANON_KEY: 'sb_publishable_…', // la publishable o la anon
 ```
 
-3. **Commit changes** → `feat: conectar con Supabase` → en Snack, **Import git repository** de nuevo → **Save** (paso 2.4). También pueden editar `src/config.js` directamente en Snack para probar, pero el cambio que vale es el de GitHub.
+3. **Commit changes** → `feat: conectar con Supabase` → y el mismo cambio en Snack (`src/config.js` → **Save**, paso 2.4). *(Conectada el 06/12/2026 con el proyecto `vciexxlxermrevotbxnc`; la clave publishable es pública por diseño: la seguridad la dan las reglas RLS.)*
 4. Para volver a la demostración, cambien solo `DEMO: true`.
 
 ## 8. Comprobar que todo funciona
@@ -163,28 +164,33 @@ update public.profiles p set role = 'inventory', full_name = 'Nombre Encargada' 
 3. En otro teléfono, sin sesión: catálogo → prenda → **Agregar al carrito** → **Carrito** → **Inicia sesión para pedir** → **Crear cuenta de clienta** → confirmar el pedido → **Subir comprobante** (una captura).
 4. Vendedora: **Inicio** muestra "pedidos por verificar" → **Pago confirmado** → **Marcar como enviado** → **Marcar como entregado**. En **Ventas** aparece la venta del canal **App**.
 5. **Asistente** → "¿Cuántos … quedan en talla M?": la respuesta dice **Generado por IA**.
-6. **¿Olvidaste tu contraseña?** con un correo real: llega el código y con él se guarda la contraseña nueva.
+6. **¿Olvidaste tu contraseña?**: con Supabase en el plan gratuito no llega el código (paso 5.3.2); pruébenlo en el modo demostración.
 7. Completen la tabla de la sección 4 de `docs/plan-pruebas.md` con un Android y un iPhone.
 
 ### Si algo falla
 
 | Síntoma | Qué revisar |
 |---|---|
-| Snack: "An error occurred during import" | Que el repositorio sea **público** y que la dirección termine en `/tree/main/mobile`. |
+| Snack: "Git imports have been temporarily disabled" | Suban los archivos arrastrándolos (paso 2.1). |
+| Aparecen `App 1.js` o `assets 1` | No se borraron los archivos de ejemplo antes de subir: borren el de ejemplo y renombren el nuevo (paso 2.1.4). |
+| Expo Go: "No default export of 'index.js' to render" | Borren `index.js` en Snack y la línea `"main"` de `package.json`: Snack arranca desde `App.js`. |
+| "Invalid supabaseUrl: Provided URL is malformed" | Quiten `react-native-url-polyfill` de `package.json` y de `src/services/supabaseLib.js` (Expo SDK 54 ya trae `URL`). |
+| En el iPhone salen letras en lugar de las fotos | La app las busca en GitHub (`PHOTOS_URL` en `config.js`): el repositorio debe ser público. |
 | Expo Go: "Project is incompatible with this version of Expo Go" | El Snack no está en SDK 54: cámbienlo abajo en Snack (paso 2.1.5) y guarden. |
 | Snack marca un paquete con error de versión | Usen el botón de Snack para corregir la versión (paso 2.1.6). |
 | "No se pudo iniciar la app · Falta configurar SUPABASE_URL…" | `mobile/src/config.js`: los dos valores entre comillas y `DEMO: false`. |
 | "Correo o contraseña incorrectos" con datos correctos | En **Authentication → Users**, que exista y esté confirmada. |
 | Una trabajadora entra y ve el catálogo de clientas | Falta asignarle su perfil (paso 5.4). |
-| El correo de recuperación no trae código | Plantilla **Reset Password** sin `{{ .Token }}` (paso 5.3.2). |
+| El correo de recuperación no trae código | Plan gratuito sin SMTP propio: la plantilla no se puede editar (paso 5.3.2). |
 | "El código no es válido o ya venció" | Pidan otro código y úsenlo en la hora siguiente; si pidieron varios, vale el último. |
 | No se puede subir el comprobante o una foto | Permitir el acceso a fotos o cámara en los ajustes del teléfono (Ajustes → Expo Go). Bucket `payment-proofs` creado (5.2.5). Imagen de hasta 5 MB. |
 | El asistente siempre responde "sin IA" | **Edge Functions → assistant → Logs**: 400/403 = clave; 404 = modelo (`GEMINI_MODEL`); 401 = paso 6.2.4. |
 | "Llegaste al límite de consultas de hoy" | Se usaron las 30 consultas del día; se reinicia a medianoche. |
-| La app no muestra los cambios | Reimportar en Snack (2.4) y, en Expo Go, sacudir → **Reload**. |
+| La app no muestra los cambios | Hacer el cambio también en Snack (2.4) y, en Expo Go, sacudir → **Reload**. |
 | Supabase dice que el proyecto está pausado | Proyecto gratuito sin uso por una semana: **Restore project**. |
 
 ## 9. Después (Etapa 6)
 
-- Completar la política (paso 4) y publicarla.
+- Política completada y publicada el 06/12/2026: https://proyecto-si-2p.ferincamera.workers.dev/privacidad.html
+- Configurar un SMTP propio para la recuperación de contraseña por correo (paso 5.3.2).
 - **Si más adelante piden Google Play:** con Expo se genera el archivo de la tienda con **EAS Build** (expo.dev, plan gratuito con cola) y se sigue `skill/mobile-app-builder/references/checklist-google-play.md`. Una cuenta personal de Play Console exige una prueba cerrada con 12 testers durante 14 días.

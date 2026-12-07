@@ -3,7 +3,7 @@ name: mobile-app-builder
 description: Guía al agente por el ciclo completo de una app móvil para cualquier negocio digital (pyme, emprendimiento, unidad universitaria) — descubrimiento, requisitos, diseño, construcción, pruebas y publicación — como PWA instalable o como app Android/iOS con Expo, incluida la publicación en Google Play. Úsalo cuando el usuario quiera crear, planificar, programar, probar o publicar una app móvil o web instalable para un negocio, o pida historias de usuario, prototipos, política de privacidad o ficha de tienda para una app.
 license: MIT
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   idioma: es
   autores: "Equipo del proyecto SI 2P 2026"
 ---
@@ -36,7 +36,7 @@ Antes de la Etapa 3 decide con el usuario una de estas rutas (detalle en `refere
 
 - **Ruta A0 — PWA sin compilación (por defecto si el equipo no usa la terminal):** HTML, CSS y JavaScript con módulos ES, librerías desde un CDN y rutas con `#/`. Se sube tal cual por la web de GitHub y se publica sin instalar nada. Ver "Ruta A0" en `references/arquitectura-y-stack.md`.
 - **Ruta A — PWA con React + Vite (si el equipo usa la terminal):** instalable desde el navegador en la pantalla de inicio, desplegada en Cloudflare Pages o Netlify (ver "Elegir el hosting" en `references/publicacion-pwa.md`). Opcionalmente se empaqueta para Google Play como TWA.
-- **Ruta B — Nativa con Expo:** React Native + Expo, compilación firmada con EAS Build y envío con EAS Submit.
+- **Ruta B — Nativa con Expo:** React Native + Expo, compilación firmada con EAS Build y envío con EAS Submit. Si la app se prueba con **Expo Go**, usa el SDK de Expo Go que está **hoy** en la App Store y Google Play (no el más reciente) y, si el equipo no usa la terminal, ábrela con **Expo Snack** (ver "Ruta B sin terminal" en `references/arquitectura-y-stack.md`).
 
 En ambas rutas el backend recomendado es **Supabase** (base de datos, inicio de sesión y Edge Functions para llamar a la IA sin exponer claves).
 
@@ -53,6 +53,7 @@ En ambas rutas el backend recomendado es **Supabase** (base de datos, inicio de 
    - Registra los enlaces en la sección "Referencias del negocio" de `docs/caso-negocio.md` (o "Sin referencias" si quedó en blanco).
    - Con lo obtenido, no repitas en la entrevista preguntas ya respondidas por los enlaces.
 2. **Pregunta cómo trabajará el equipo** (en el mismo primer mensaje o el siguiente): ¿alguien programa?, ¿usan la terminal o solo la web de GitHub?, ¿qué computador tienen? La respuesta decide la ruta tecnológica de la Etapa 3. No asumas conocimientos técnicos: si el usuario no sabe qué es un "stack", explícalo en una frase.
+   - **Pregunta también cómo se debe probar o entregar la app** (lo exige el profesor o el cliente): enlace web, Expo Go, APK, Google Play o App Store, y con qué teléfonos (Android, iPhone). Si no lo saben, márcalo como `SUPUESTO` y pide que lo confirmen antes de la Etapa 3: cambiar de ruta después obliga a rehacer la interfaz.
 3. Entrevista al usuario con las preguntas de `references/entrevista-descubrimiento.md`. Haz **máximo 4 preguntas por mensaje** y adapta las siguientes a las respuestas.
 4. Identifica: negocio, problema principal, usuario objetivo (y usuarios secundarios), situación actual (cómo lo resuelven hoy), propuesta de valor, modelo de ingresos.
 5. Propón **2 o 3 funciones inteligentes** adecuadas al negocio usando `references/funciones-inteligentes.md`, con ventaja, riesgo y costo aproximado de cada una. Deja que el usuario elija.
@@ -69,6 +70,8 @@ En ambas rutas el backend recomendado es **Supabase** (base de datos, inicio de 
 2. Escribe **mínimo 8 historias de usuario** con el formato y las reglas de `references/historias-usuario.md` (INVEST, criterios de aceptación en formato Dado/Cuando/Entonces, al menos 2 criterios por historia, uno de ellos de caso límite o error).
 3. Incluye obligatoriamente historias para: registro/inicio de sesión (si aplica), la función inteligente, la persistencia de datos y la gestión de privacidad del usuario.
 4. **Antes de priorizar, pregunta la fecha de entrega y cuántas personas trabajarán.** Prioriza con MoSCoW y marca qué historias forman el **MVP** (las "Must"). **Suma las estimaciones de las historias Must y muestra el cálculo** (p. ej. "9 historias = 7,5 días-persona; con 2 personas ≈ 4 días"). Si no cabe en el plazo, pasa historias a Should y explica por qué antes de entregar.
+   - Pregunta también **quién escribirá el código** (el equipo o el agente) y estima aparte el tiempo de revisión y prueba del equipo.
+   - **No pases a Should una historia del flujo principal del negocio** (por ejemplo, vender o cobrar) sin confirmarlo con el usuario en una pregunta explícita.
 5. Si relacionas historias con las métricas del caso, cita solo criterios cuyo resultado **cambie directamente** el indicador y explica en una frase cómo lo hacen.
 6. Guarda en `docs/historias-usuario.md`.
 
@@ -96,7 +99,8 @@ En ambas rutas el backend recomendado es **Supabase** (base de datos, inicio de 
 1. Crea el proyecto base:
    - Ruta A0: crea a mano `index.html`, `manifest.webmanifest`, `sw.js`, `css/`, `js/core/` (lógica pura), `js/services/` (datos) y `js/views/` (pantallas), partiendo de `assets/pwa-base/`.
    - Ruta A: ejecuta `scripts/crear_proyecto_pwa.sh <nombre>` o copia `assets/pwa-base/` (manifest, service worker, estructura).
-   - Ruta B: `npx create-expo-app@latest app` y configura `app.json` (nombre, `android.package`, `ios.bundleIdentifier`).
+   - Ruta B: `npx create-expo-app@latest app` y configura `app.json` (nombre, `android.package`, `ios.bundleIdentifier`). Si se usará Expo Snack, sigue "Ruta B sin terminal" en `references/arquitectura-y-stack.md` (sin `main` propio ni `index.js`, sin polyfill de URL, fotos con respaldo en una URL pública).
+   - En cualquier ruta, separa desde el inicio la **lógica pura** (`core/`) de la **interfaz de datos** (`services/api.js`): si la ruta cambia, ambas se reutilizan sin cambios.
 2. Aplica las convenciones de `references/convenciones-codigo.md` (estructura de carpetas, nombres, manejo de errores, variables de entorno).
 3. **Modo demostración:** haz que la app funcione sin backend con datos de ejemplo ficticios guardados en el navegador, detrás de la misma interfaz de servicio que usará la nube. Así la app se puede probar y mostrar desde el primer día, y la conexión real es solo configuración.
 4. Desarrolla **un incremento por historia o grupo pequeño de historias**, en este orden: navegación y pantallas vacías → persistencia → inicio de sesión → flujo principal → función inteligente → pulido.
@@ -118,8 +122,10 @@ En ambas rutas el backend recomendado es **Supabase** (base de datos, inicio de 
 5. Ejecuta `python3 scripts/revisar_secretos.py app/` y corrige cualquier hallazgo.
 6. Recorre la lista de seguridad de `references/pruebas-y-seguridad.md` (claves, permisos, datos personales, RLS, HTTPS, contenido generado por IA) y deja el resultado en `docs/revision-seguridad.md`.
 7. Prueba los casos límite: sin conexión, datos vacíos o inválidos, textos largos, rotación, salir y volver.
+8. **Prueba por el mismo canal con el que se evaluará la app** (por ejemplo, Expo Go abierto desde Snack) en al menos un Android y un iPhone reales, primero en modo demostración y después conectada al backend. Un recorrido en el navegador no reemplaza esta prueba: fotos, punto de entrada y librerías pueden fallar solo en el teléfono.
+9. Revisa los **límites del plan gratuito** de cada servicio que la app usa (correos de inicio de sesión, plantillas, cuotas de IA) y anota en `docs/revision-seguridad.md` lo que no se pueda cumplir en el plan gratuito.
 
-**Criterio de salida:** pruebas en verde, sin secretos en el código y lista de seguridad completa.
+**Criterio de salida:** pruebas en verde, sin secretos en el código, lista de seguridad completa y la app probada en teléfonos reales por el canal de entrega.
 
 ## Etapa 6 — Publicación
 

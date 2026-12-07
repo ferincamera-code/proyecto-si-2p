@@ -49,3 +49,12 @@ Registra en `docs/revision-seguridad.md` cada punto como Cumple / No cumple / No
 | Instalabilidad PWA | `python3 scripts/verificar_pwa.py app/` | — |
 
 Casos de seguridad que siempre se prueban con la base de datos: una clienta no ve pedidos ajenos, no puede cambiar su rol, no puede insertar pedidos directamente (solo por la función), no puede cambiar estados; el personal no puede quitar a la última administradora; cancelar devuelve el stock.
+
+## Lecciones de pruebas (agregado en v1.4.0)
+
+- **Pantallas en el teléfono (PWA):** ninguna pantalla debe ser más ancha que el teléfono a 320 y 390 px (sin desplazamiento lateral). Un control oculto con `visually-hidden` necesita `position: absolute`.
+- **Pruebas SQL:** lo que escribe una función no se ve en la misma instrucción que la llama; lee en la instrucción siguiente. Limpia la sesión simulada antes de los cambios "desde el panel". En un workflow, captura la salida de errores de `psql` (`2>&1`), donde aparecen los resultados.
+- **Comprobaciones de stock:** lee la fila de la variante concreta (y compara antes y después), no busques un texto en toda la pantalla: puede coincidir con otra prenda.
+- **Cambio de usuaria en el mismo teléfono:** al cerrar sesión no deben quedar borradores, chats ni filtros de la usuaria anterior. Agrega un caso al recorrido que cambie de usuaria.
+- **Prueba en teléfonos reales por el canal de entrega:** ver "Ruta B sin terminal" en `arquitectura-y-stack.md`; el recorrido en el navegador no detectó el punto de entrada, el polyfill de URL ni las fotos que fallaban en Expo Go.
+

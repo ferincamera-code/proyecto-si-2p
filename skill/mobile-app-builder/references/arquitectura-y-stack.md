@@ -99,3 +99,21 @@ Para equipos que no usan la terminal y suben archivos por la web de GitHub.
 - **Protege el cambio de rol** con un trigger: una usuaria no puede subirse de perfil aunque la política RLS le permita editar su propio perfil.
 - **Calcula los totales en el servidor** con los precios de la base de datos, nunca con los que envía el cliente.
 - **Prueba el esquema en local** con `scripts/probar_sql_local.sh` antes de pedirle al usuario que lo ejecute en su proyecto.
+
+## Ruta B sin terminal: Expo Go y Expo Snack (agregado en v1.4.0)
+
+Aprendido al probar una app real con Expo Go en un iPhone desde Snack (diciembre de 2026). Verifica cada punto contra la documentación vigente, porque estos servicios cambian.
+
+- **SDK:** usa el de Expo Go publicado en las tiendas, no el más reciente. Con otro SDK, Expo Go en iPhone no abre la app.
+- **Subir el código a Snack:** la opción *Import git repository* puede estar deshabilitada. Alternativa sin terminal: descargar el ZIP del repositorio y **arrastrar el contenido de la carpeta de la app** al panel de archivos de Snack. Antes, borra los archivos de ejemplo del Snack nuevo (`App.js`, `assets/`, `components/`), porque Snack no los reemplaza: renombra los nuevos como `App 1.js`, `assets 1`, etc.
+- **Punto de entrada:** Snack arranca desde `App.js`. No pongas `"main": "index.js"` ni un `index.js` con `registerRootComponent`: en el teléfono da "No default export of 'index.js' to render".
+- **Polyfill de URL:** Expo SDK 50 o posterior ya incluye `URL` estándar. No cargues `react-native-url-polyfill`: en Expo Go desde Snack hizo fallar `createClient` de supabase-js con "Invalid supabaseUrl: Provided URL is malformed".
+- **Imágenes incluidas en la app:** en Expo Go desde Snack pueden no cargar en el iPhone aunque se vean en la vista web. Da a cada foto un respaldo en una URL pública (el repositorio público o el hosting) y úsalo en el `onError` de `<Image>`; con el backend, las fotos vienen de su almacenamiento público.
+- **Dos copias del código:** si Snack no se sincroniza con GitHub, cada cambio se hace en los dos lugares. Que el agente entregue los archivos completos (no fragmentos) para pegarlos con *Raw* → copiar → pegar, y un ZIP con las mismas rutas del repositorio para GitHub.
+- **Pruebas en el navegador:** si el recorrido automático compila la app con piezas de reemplazo, fuérzalo al modo demostración aunque `config.js` apunte al backend.
+- **Cuenta de desarrollador:** con Expo Go, la cuenta que se usa es la de **expo.dev**; Google Play ($25) solo hace falta para publicar en la tienda.
+
+## Correos de inicio de sesión en Supabase (agregado en v1.4.0)
+
+Desde el 03/06/2026, los proyectos gratuitos que usan el correo por defecto de Supabase **no pueden editar las plantillas** (por ejemplo, para enviar un código de 6 dígitos en vez de un enlace), y ese correo solo llega a direcciones del equipo del proyecto. Si la app necesita recuperar contraseñas por correo con clientas reales, planifica un **SMTP propio** desde la Etapa 3; si no, documenta la alternativa (la administradora cambia la contraseña desde el panel) como limitación conocida.
+

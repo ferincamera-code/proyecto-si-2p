@@ -5,7 +5,7 @@ Equipo: Valeska Montecé y Fernanda Inca.
 
 ```
 .
-├── skill/mobile-app-builder/   # El skill (Producto 1), versión 1.3.0
+├── skill/mobile-app-builder/   # El skill (Producto 1), versión 1.4.0
 ├── mobile/                     # Marielisa App (Producto 2): React Native + Expo SDK 54, se prueba con Expo Go
 │   ├── App.js                  # arranque, acceso por perfil, encabezado y barra inferior
 │   ├── assets/                 # íconos y las 16 fotos de las prendas
@@ -36,11 +36,12 @@ Equipo: Valeska Montecé y Fernanda Inca.
 
 ## Ver la app
 
-- **En el teléfono, con Expo Go:** importen la carpeta `mobile/` en **Expo Snack** y escaneen el QR (pasos en `docs/configuracion-nube.md`, sección 2). Expo SDK 54, la versión de Expo Go de la App Store y Google Play.
-- **En clase, con un computador:** `cd mobile && npm install && npx expo start --tunnel` (sección 3 de la guía).
-- **Modo demostración:** viene activado (`mobile/src/config.js` → `DEMO: true`). Usa datos ficticios guardados en el teléfono y las 16 prendas reales con sus fotos. En "Ingresar" hay botones para entrar como administradora, vendedora, encargada o clienta (contraseña `demo1234`); se puede crear una cuenta de clienta y hacer un pedido completo. El código para recuperar contraseña en la demostración es `123456`.
-- **Política de privacidad pública:** `web/privacidad.html`, publicada en Cloudflare (`wrangler.jsonc`).
-- **Versión anterior (PWA):** se retiró el 06/12/2026 porque el profesor exige probar con Expo Go; está en el historial de GitHub.
+- **En el teléfono, con Expo Go (SDK 54):** https://snack.expo.dev/@ferincamera/marielisa-app → en el celular, **Open in Expo Go**; desde un computador, escanear el QR de **My Device**.
+- **Datos reales:** la app está conectada a **Supabase** (`mobile/src/config.js`, `DEMO: false`) y el asistente usa **Gemini** desde la Edge Function `assistant`. Las cuentas del personal se piden al equipo; una clienta puede crear su cuenta en la app.
+- **Modo demostración:** cambiar a `DEMO: true` en `config.js` (en Snack y en GitHub). Datos ficticios en el teléfono, botones para entrar con cada perfil (contraseña `demo1234`) y código de recuperación `123456`.
+- **Política de privacidad pública:** https://proyecto-si-2p.ferincamera.workers.dev/privacidad.html
+- **Guía sin terminal:** `docs/configuracion-nube.md` (Snack, Supabase, Gemini, Cloudflare). Alternativa en clase: `cd mobile && npm install && npx expo start --tunnel`.
+- **Demo de 5 minutos:** `docs/demo-avance-2.md`.
 
 ## Pruebas
 

@@ -48,3 +48,8 @@ Ventajas frente a dejar que el modelo consulte la base de datos con *function ca
 - **Gemini (Google AI Studio):** tiene nivel gratuito. Usa un alias como `gemini-flash-lite-latest` en una variable de entorno, para no tener que cambiar el código cuando Google retire un modelo. Los modelos recientes ya no usan `temperature`, `top_p` ni `top_k`: no los envíes. Endpoint: `POST https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent` con el encabezado `x-goog-api-key`.
 - **Claude (Anthropic) / OpenAI:** de pago desde la primera llamada; fija un tope de gasto en la consola del proveedor.
 - Antes de empezar, **verifica los nombres de modelo vigentes** en la documentación oficial: cambian varias veces al año.
+
+## Modo sin IA: preguntas fuera de alcance (agregado en v1.4.0)
+
+Si el asistente tiene un modo por reglas, evalúa **primero** las preguntas fuera de alcance (competencia, datos de clientas) y responde "No tengo esa información". Cada criterio "no inventa cifras" necesita una prueba con una pregunta que se parezca a una permitida (por ejemplo, "¿cuánto vendió la competencia?" frente a "¿cuánto se vendió?").
+

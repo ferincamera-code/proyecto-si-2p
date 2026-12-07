@@ -110,44 +110,49 @@ Leyenda: **U** = prueba unitaria o de servicio (`tests/`), **S** = prueba SQL (`
 | Sesión vencida | La app vuelve a "Iniciar sesión" con el aviso "Tu sesión terminó" (código en `App.js`; prueba M16 de la sección 4) |
 | Contexto del asistente muy grande (900 prendas) | Se recorta a menos de 60 KB (U) |
 
-## 4. Prueba manual con Expo Go en teléfonos reales (pendiente del equipo)
+## 4. Prueba manual con Expo Go en teléfonos reales (iPhone hecho el 06–07/12/2026; Android pendiente)
 
-Hacerla con **al menos un Android y un iPhone**, primero en modo demostración (QR de Expo Snack, ver `configuracion-nube.md`) y repetirla después de conectar Supabase y Gemini. Anotar el resultado obtenido y el estado (✔ / ✘).
+Hacerla con **al menos un Android y un iPhone**, primero en modo demostración (QR de Expo Snack, ver `configuracion-nube.md`) y repetirla después de conectar Supabase y Gemini. Anotar el resultado obtenido y el estado (✔ / ✘). **07/12/2026:** recorrido completo en un iPhone con Supabase y Gemini (inventario → catálogo → pedido → comprobante → pago confirmado → listo para retirar → entregado, y asistente). Capturas en `docs/evidencia/avance2/` (10 a 16; errores 13 a 16 en 30 a 35). Falta repetir en un Android y probar a la vendedora, el rechazo de comprobantes y el envío.
 
 | ID | Historia | Pasos | Resultado esperado | Obtenido | Estado |
 |---|---|---|---|---|---|
-| M1 | Expo Go | Instalar Expo Go (App Store / Google Play), escanear el QR de Snack (iPhone: con la cámara; Android: dentro de Expo Go) | La app abre en el catálogo con las fotos y la marca DEMO | | |
-| M2 | HU-01 | Iniciar sesión con cada perfil | Vendedora → Nueva venta; administradora y encargada → Inicio; clienta → Catálogo | | |
+| M1 | Expo Go | Instalar Expo Go (App Store / Google Play), escanear el QR de Snack (iPhone: con la cámara; Android: dentro de Expo Go) | La app abre en el catálogo con las fotos y la marca DEMO | iPhone (06/12): abrió tras 4 correcciones de Snack (errores 13 a 16); catálogo con fotos y DEMO | ✔ iPhone · Android pendiente |
+| M2 | HU-01 | Iniciar sesión con cada perfil | Vendedora → Nueva venta; administradora y encargada → Inicio; clienta → Catálogo | iPhone con Supabase (07/12): encargada → Inicio, administradora → Inicio, clienta → Catálogo; vendedora sin probar | ✔ parcial |
 | M3 | HU-15 | Primer ingreso de cada trabajadora | Pide aceptar la política; en Supabase, `profiles.privacy_accepted_at` queda con la fecha | | |
 | M4 | HU-04 | Registrar una prenda con "Tomar foto" (aceptar el permiso de cámara) y otra con "Elegir foto" | La foto se ve en Inventario y en el Catálogo | | |
-| M5 | HU-05 | Ingreso de 5 y ajuste por conteo | El stock y el historial cambian | | |
+| M5 | HU-05 | Ingreso de 5 y ajuste por conteo | El stock y el historial cambian | Ingresos de +28 (Date Night S) y +33 (Dolce M); el historial muestra autora y hora | ✔ iPhone |
 | M6 | HU-06 | Registrar una venta de cada canal | El stock baja y aparece el número de venta en menos de 3 s | | |
 | M7 | HU-06 C3 | Dos celulares: dejar 1 unidad, preparar la venta en ambos y confirmar casi a la vez | El segundo ve "Ya no hay stock de …" | | |
 | M8 | HU-10 | Repetir la misma venta antes de 10 minutos; tocar dos veces rápido "Registrar venta" | Aviso de duplicado; una sola venta por doble toque | | |
 | M9 | HU-11 | Activar modo avión e intentar registrar una venta; desactivarlo y reintentar | Aviso sin conexión; los datos siguen en el formulario y luego se guarda una vez | | |
 | M10 | HU-11 C1 | Registrar una venta en un celular y abrir la app en otro con la misma cuenta | La venta y el stock aparecen igual (solo en modo nube) | | |
 | M11 | HU-12 | Bajar una variante a 2 y revisar Alertas; reponerla | Aparece y luego desaparece | | |
-| M12 | HU-14 | Preguntar "¿Cuántas faldas short quedan en talla M?" y "¿Cuánto vendió la competencia?" | Respuesta con etiqueta "Generado por IA"; la segunda dice que no tiene esa información | | |
+| M12 | HU-14 | Preguntar "¿Cuántas faldas short quedan en talla M?" y "¿Cuánto vendió la competencia?" | Respuesta con etiqueta "Generado por IA"; la segunda dice que no tiene esa información | "¿Cuánto se vendió hoy?" → "0 USD… Generado por IA". Con la palabra mal escrita ("stoxk") respondió "No tengo esa información" (no inventa) | ✔ parcial (falta la pregunta de la competencia) |
 | M13 | HU-14 C4 | Quitar temporalmente el secreto `GEMINI_API_KEY` y preguntar | "El asistente no está disponible; respuesta calculada sin IA" | | |
 | M14 | HU-15 C3 | Abrir Ventas con la encargada | No ve nombres ni celulares | | |
-| M15 | HU-01 C4 | "¿Olvidaste tu contraseña?" con un correo real (Supabase, plantilla con `{{ .Token }}`) | Llega un código de 6 dígitos; con él se guarda la contraseña nueva y se entra | | |
-| M17 | HU-02 | Crear una cuenta de clienta con un correo real, sin cédula | Entra al catálogo de inmediato | | |
-| M18 | HU-07 | Abrir el catálogo sin cuenta y filtrar por categoría, talla y color | Se ven fotos, precios y disponibilidad, sin cantidades | | |
-| M19 | HU-08 | Pedir con envío y subir una captura del comprobante desde la galería (aceptar el permiso de fotos) | El pedido pasa a "Pago por verificar" | | |
-| M20 | HU-09 | Con la vendedora: rechazar con motivo; con la clienta: subir otro; confirmar; marcar enviado y entregado | Cada estado se ve en ambos celulares; la venta aparece en el canal App | | |
+| M15 | HU-01 C4 | "¿Olvidaste tu contraseña?" con un correo real (Supabase, plantilla con `{{ .Token }}`) | Llega un código de 6 dígitos; con él se guarda la contraseña nueva y se entra | No se puede en el plan gratuito de Supabase: las plantillas de correo están bloqueadas desde el 03/06/2026 (Error 17). Probado en modo demostración con `123456` | ✘ limitación conocida |
+| M17 | HU-02 | Crear una cuenta de clienta con un correo real, sin cédula | Entra al catálogo de inmediato | Cuenta de clienta "Fer" creada y con acceso inmediato | ✔ iPhone |
+| M18 | HU-07 | Abrir el catálogo sin cuenta y filtrar por categoría, talla y color | Se ven fotos, precios y disponibilidad, sin cantidades | Catálogo sin cuenta con fotos, precios y "Disponible"/"Agotada" | ✔ iPhone |
+| M19 | HU-08 | Pedir con envío y subir una captura del comprobante desde la galería (aceptar el permiso de fotos) | El pedido pasa a "Pago por verificar" | Pedido #0001 (Date Night S, retiro en tienda) con comprobante desde la galería → "Pago por verificar"; el stock bajó de 28 a 27 | ✔ iPhone (con retiro; envío sin probar) |
+| M20 | HU-09 | Con la vendedora: rechazar con motivo; con la clienta: subir otro; confirmar; marcar enviado y entregado | Cada estado se ve en ambos celulares; la venta aparece en el canal App | Administradora vio el comprobante, confirmó el pago, "Listo para retirar" y "Entregado"; la clienta vio cada estado | ✔ parcial (rechazo sin probar) |
 | M21 | HU-08 C5 | Dejar un pedido sin comprobante más de 48 horas y abrir el catálogo | El pedido queda "Cancelado" y la prenda vuelve a estar disponible | | |
 | M22 | HU-18 C3 | Abrir "Mis pedidos" con una cuenta nueva | "Aún no tienes pedidos" y "Ver catálogo" | | |
 | M23 | HU-16 | Eliminar la cuenta de prueba escribiendo ELIMINAR | Se cierra la sesión; en Supabase ya no está en Authentication → Users ni sus comprobantes en Storage | | |
 | M24 | Android | En una prenda del inventario, usar el botón o gesto atrás del teléfono; luego escribir en los campos de "Nueva venta" y "Carrito" | Vuelve al inventario; el teclado no tapa el campo en el que se escribe | | |
-| M25 | iPhone | Repetir M18 y M19 en un iPhone con Expo Go | Igual que en Android; el permiso de fotos se pide una vez | | |
+| M25 | iPhone | Repetir M18 y M19 en un iPhone con Expo Go | Igual que en Android; el permiso de fotos se pide una vez | M18 y M19 en iPhone con Expo Go | ✔ |
 | M16 | Sesión vencida | En Supabase → Authentication → Users, cerrar las sesiones de una usuaria (o esperar a que venza) y usar la app | Vuelve a "Iniciar sesión" con el aviso "Tu sesión terminó" | | |
 
 ## 5. Errores encontrados por las pruebas y corregidos
 
-Los errores 1 a 11 son de la versión PWA (algunos, como 1–4b, ya no aplican porque esa interfaz se retiró). El 12 es de la app Expo.
+Los errores 1 a 11 son de la versión PWA (algunos, como 1–4b, ya no aplican porque esa interfaz se retiró). El 12 es de la app Expo. Los 13 a 17 aparecieron al probar en un iPhone real con Expo Go (06–07/12/2026): ninguno lo detectó el recorrido en el navegador.
 
 | # | Encontrado por | Error | Corrección |
 |---|---|---|---|
+| 13 | Prueba en iPhone (Snack) | Expo deshabilitó "Import git repository" en Snack y, al arrastrar los archivos, Snack conservó `App.js`, `assets` y `package.json` de ejemplo y renombró los de la app (`App 1.js`, `assets 1`). | Se borran los archivos de ejemplo antes de subir y se pegan `App.js` y `package.json` desde GitHub (guía 2.1). |
+| 14 | Prueba en iPhone (Snack) | "No default export of 'index.js' to render": Snack arrancaba desde el `index.js` pensado para `npx expo start`. | Se borró `index.js` y la línea `"main"`; Expo arranca desde `App.js` en los dos casos. |
+| 15 | Prueba en iPhone (Snack) | "Unable to resolve module react-native-url-polyfill/auto" y, después, "Invalid supabaseUrl: Provided URL is malformed" al conectar Supabase. | Se quitó el polyfill: Expo SDK 54 ya trae `URL` estándar. |
+| 16 | Prueba en iPhone (Snack) | Las fotos incluidas en la app se veían en la vista web de Snack pero en el iPhone salían las iniciales. | Si una foto no carga, la app la toma del repositorio público (`PHOTOS_URL`); con Supabase vienen del bucket público. |
+| 17 | Configuración de Supabase | La plantilla de "Reset Password" no se puede editar en el plan gratuito (cambio de Supabase del 03/06/2026), así que no llega el código que pide la app. | Limitación conocida: la administradora cambia la contraseña desde el panel; para producción, SMTP propio (guía 5.3.2). |
 | 12 | Recorrido E (Expo) | Al cerrar sesión y entrar con otra usuaria en el mismo teléfono quedaban el filtro de Ventas, el borrador de venta (con el celular de una clienta) y el chat del asistente de la anterior. Se notó porque el conteo de ventas "antes y después de cerrar la app" no coincidía (1 contra 7). La PWA tenía el mismo problema con `sessionStorage`. | "Cerrar sesión", la sesión vencida y "Eliminar mi cuenta" borran esos datos (D59); el recorrido comprueba que la encargada no ve el chat de la vendedora. |
 | 1 | Recorrido E | En "Nueva prenda" y "Editar prenda" el selector de foto oculto se salía 15 px de la pantalla; en el teléfono la página se alejaba (zoom) y los toques caían en otro lugar. | El estilo `.visually-hidden` ahora fija la posición; el recorrido revisa en cada captura que ninguna pantalla sea más ancha que el teléfono. |
 | 2 | Revisión de anchos | En teléfonos de 320 px se salían la tabla de variantes, el botón del asistente y los botones fijos. | Ajustes para pantallas pequeñas en `styles.css`. |

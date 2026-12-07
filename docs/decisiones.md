@@ -120,13 +120,26 @@ El profesor pide que la app se pruebe con **Expo Go**. Se pasa de la Ruta A0 (PW
 | D65 | Recorrido automático de las 22 pantallas en un navegador con piezas de reemplazo de React Native (`tests-e2e/expo-web/`), además de la prueba manual con Expo Go. Las piezas fallan si hay texto fuera de `<Text>` o imágenes sin tamaño, dos errores que cierran la app en un teléfono. | Sin terminal ni teléfono en el agente, es la forma de comprobar automáticamente los flujos completos; GitHub Actions lo ejecuta en cada cambio. |
 | D66 | Se retiran la PWA (`app/`), su service worker y su prueba de instalabilidad; sus capturas quedan en `evidencia/etapa5-pwa/`. | Mantener dos apps duplicaría el trabajo; la PWA queda en el historial de GitHub. |
 
+## 9b. Ajustes al probar en un iPhone y conectar la nube (06–07/12/2026)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D67 | El código se sube a Snack arrastrando el contenido de `mobile/`; Snack y GitHub son dos copias y cada cambio se hace en las dos. | Expo deshabilitó "Import git repository" en Snack (Error 13). |
+| D68 | Sin `index.js` ni `"main"` en `package.json`: Expo arranca desde `App.js`. | Snack no usa `registerRootComponent` y mostraba "No default export" (Error 14). |
+| D69 | Sin `react-native-url-polyfill`. | Expo SDK 54 ya trae `URL`; el polyfill rompía `createClient` en Expo Go (Error 15). |
+| D70 | Si una foto incluida no carga, la app la toma del repositorio público (`PHOTOS_URL`). | En Expo Go desde Snack las fotos incluidas no cargaban en el iPhone (Error 16). |
+| D71 | La recuperación de contraseña por correo queda para cuando haya un SMTP propio; mientras tanto, la administradora la cambia desde Supabase. | El plan gratuito no permite editar plantillas desde el 03/06/2026 (Error 17). |
+| D72 | La cuenta de desarrollador es la de **expo.dev** (`ferincamera`), no la de Google Play. | Indicación del profesor: la app se prueba con Expo Go; Google Play ($25) queda fuera del MVP. |
+| D73 | El recorrido automático fuerza el modo demostración aunque `config.js` apunte a Supabase. | El recorrido no tiene red ni backend; así Actions sigue en verde con la app conectada. |
+
 ## 10. Pendientes que debe completar el equipo
 
 - `web/privacidad.html` **y** `mobile/src/content/privacyPolicy.js`: número de WhatsApp y correo del negocio, y los plazos marcados como **[por confirmar]** (la prueba "política" avisa si quedan distintos).
 - Después de publicar la política, escribir su dirección en `mobile/src/config.js` → `PRIVACY_URL`.
 - Datos reales para la transferencia y la tarifa de envío (en la app: **Más → Ajustes**, con la cuenta de administradora).
 - Precios, tallas, colores y stock reales de las 16 prendas (en `mobile/src/services/seed.js` para la demostración y en la app o `catalogo_inicial.sql` para Supabase).
-- Confirmar con Marielisa la autorización para usar en la app las fotos de la modelo.
+- Autorización de Marielisa para usar las fotos: obtenida; guardar la captura en `docs/evidencia/`.
 - Confirmar el color de marca y, si existe, reemplazar los íconos de `mobile/assets/` por el logo real.
 - Confirmar el nombre del modelo de Gemini en Google AI Studio (D25).
-- Probar la app con Expo Go en teléfonos reales (Android y iPhone) con los pasos de `plan-pruebas.md`, sección 4.
+- Probar la app con Expo Go en un **Android** (el iPhone se probó el 06–07/12/2026) y los casos pendientes de `plan-pruebas.md`, sección 4.
+- Configurar un SMTP propio si se quiere recuperar la contraseña por correo (D71).

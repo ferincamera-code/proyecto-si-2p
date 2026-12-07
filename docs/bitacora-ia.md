@@ -1,6 +1,6 @@
 # Bitácora de uso de IA
 
-Agente usado: Claude (Opus 5.5)   Skill: mobile-app-builder (v1.2.0 al usarlo; v1.3.0 tras aplicar las mejoras de esta bitácora; S1–S4 y las mejoras de los Errores 9, 11 y 12 están propuestas)
+Agente usado: Claude (Opus 5.5)   Skill: mobile-app-builder (v1.2.0 al usarlo; v1.3.0 con las mejoras de los Errores 1 a 5; **v1.4.0** con S1–S4 y las mejoras de los Errores 6 a 17)
 
 ## Antecedentes: creación y pruebas del skill (4 de diciembre de 2026)
 
@@ -34,6 +34,10 @@ Agente usado: Claude (Opus 5.5)   Skill: mobile-app-builder (v1.2.0 al usarlo; v
 | 15 | 2026-12-05 | 4 y 5. Construcción y pruebas (catálogo real) | "ya tengo las imágenes para hacer bien la app, lo hacemos?" → "aquí están las fotos" (zip con 18 fotos de 16 prendas). | Reemplazó el catálogo inventado del modo demostración por las 16 prendas reales (12 vestidos, 2 blusas, 1 pantalón y 1 conjunto), con las fotos reducidas a 750 × 1000 px (1,2 MB). Agregó `supabase/catalogo_inicial.sql` para cargarlas en Supabase sin terminal, el paso 3.6 de la guía y las decisiones D50–D53. Mostró las fotos en formato vertical. Actualizó las pruebas que dependían de los nombres de las prendas. | Sí, detectado por las pruebas (ver Error 11) | Los nombres salen del código de cada foto; precios, tallas S/M/L, color y stock son `SUPUESTO` hasta que el negocio los confirme. Se usó la foto de frente de Bellini y Magnolia (la app guarda una foto por prenda). Pruebas: 72 automáticas, 96 SQL y 94 comprobaciones en el navegador en verde. | **Inicio:** 16:35 · **Fin:** ~16:55 (~20 min) |
 | 16 | 2026-12-05 | 5. Pruebas (incidencia) | "me sale cargando el index de la app" | Revisó la vista previa (abre bien) y comprobó que la app se queda en "Cargando…" cuando `index.html` se abre con doble clic, porque el navegador bloquea los módulos de JavaScript desde una carpeta. Agregó `js/boot.js`: en ese caso explica que hay que abrirla desde su dirección publicada y, si la app tarda más de 8 s por otro motivo, ofrece recargar. | Sí, lo detectó el equipo | La app no tenía errores; faltaba un mensaje claro. El README ya indicaba que no abre con doble clic. | **Inicio:** 16:55 · **Fin:** ~17:00 |
 | 17 | 2026-12-06 | 3, 4 y 5. Cambio de ruta: de PWA a Expo (decisión del profesor) | "El profesor pide que la app se pruebe con Expo Go, así que hay que pasarla de PWA a React Native con Expo (Ruta B del skill)… Usa Expo SDK 54, porque es la versión de Expo Go disponible en la App Store y en Google Play… Reutiliza el backend de Supabase…, la lógica de `js/core` y los documentos de las etapas 1 a 3. Construye las mismas 15 historias Must… Prepara el proyecto para que funcione en Expo Snack… Danos también los pasos para `npx expo start --tunnel`…" | Comprobó en la documentación de Expo que Expo Go de la App Store sigue en SDK 54 y tomó las versiones de dependencias que Expo fija para ese SDK. Creó la app en `mobile/` (React Native 0.81, 24 pantallas en `src/screens/`, navegación propia con las reglas de acceso de la PWA) reutilizando sin cambios `core/`, `local.js` y `seed.js`, y adaptó `cloud.js` (sesión en AsyncStorage, fotos en base64, recuperación con código de 6 dígitos). Movió la política a `web/` (Cloudflare) y la mostró también dentro de la app. Actualizó la sección 7 del caso de negocio (PDF de 2 páginas), la arquitectura, las decisiones (D54–D66), el plan de pruebas, la revisión de seguridad y la guía (Snack, túnel, Supabase y Gemini). | Sí, detectado por sus pruebas (ver Error 12) | **Por qué cambió la ruta:** el profesor exige probar con Expo Go, que no abre una PWA. Las historias, el backend y la lógica no cambian. Como el agente no tiene teléfono ni puede instalar paquetes, compiló la app para un navegador con piezas de reemplazo de React Native y la recorrió con cada perfil. **Pendiente del equipo:** importarla en Snack y probarla con Expo Go en un Android y un iPhone (M1–M25). Pruebas: 91 automáticas, 96 SQL, concurrencia y 101 comprobaciones del recorrido, en verde. | **Inicio:** 08:32 · **Fin:** ~09:15 (~43 min) |
+| 18 | 2026-12-06 | 5. Pruebas en un iPhone real (Expo Go desde Snack) | "me sale esto" (captura de Snack: "Git imports have been temporarily disabled"), luego "no puedo borrar App.js", "no veo las fotos" y capturas de los errores en el iPhone. | Explicó cómo subir `mobile/` arrastrando los archivos, cómo recuperar `App.js` y `package.json` desde GitHub (Raw) y cambiar Snack a SDK 54. Ante cada error del teléfono propuso una corrección, la probó con las 91 pruebas y entregó los archivos para Snack y un ZIP para GitHub: quitó `index.js`, quitó `react-native-url-polyfill` y agregó un respaldo de fotos desde el repositorio público. | Sí (Errores 13 a 16) | La app se había probado solo en un navegador con piezas de reemplazo; cuatro problemas aparecieron recién en el iPhone. Al final la app abrió en Expo Go con las fotos. | **Inicio:** 17:36 · **Fin:** ~22:36 (~5 h con las esperas de Snack) |
+| 19 | 2026-12-06 | 6. Política de privacidad publicada | "vamos con el punto 1"; la dirección de Cloudflare; "2. no pongas" (sin correo), "1 año", "2 años". | Comprobó que la página publicada era la política v1.0, completó los plazos, quitó el correo, usó Instagram (@marielisa.ec) como contacto, puso `PRIVACY_URL` en la app y verificó que la política de la app y la web sigan iguales (prueba automática). | No | El equipo decidió los plazos y no publicar un correo. | **Inicio:** 22:57 · **Fin:** 23:09 (12 min) |
+| 20 | 2026-12-06/07 | 4 y 5. Supabase y Gemini en la nube | Capturas de cada paso: esquema, tablas, Storage, inicio de sesión, cuentas del personal, catálogo, función `assistant`, secreto y clave publishable. | Guió la configuración paso a paso, comprobó cada captura (12 tablas con RLS, `payment-proofs` privado, 16 prendas y 48 variantes, secreto guardado), preparó `config.js` con `DEMO: false` y forzó el modo demostración en el recorrido automático para que Actions siga en verde. Buscó por qué no se podía editar la plantilla de correo. | Sí (Error 17) | Recorrido completo en el iPhone con datos reales: ingreso de stock, pedido de una clienta con comprobante, pago confirmado, listo para retirar, entregado y asistente "Generado por IA". | **Inicio:** 23:09 · **Fin:** 00:23 (~1 h 14 min) |
+| 21 | 2026-12-07 | Mejora del skill (v1.4.0) y cierre del Avance 2 | "hazme el zip para ya terminar el avance 2" | Aplicó S1–S4 y las mejoras de los Errores 6 a 17 en el skill (v1.4.0 y CHANGELOG), actualizó la guía, la arquitectura, el plan de pruebas, la revisión de seguridad y esta bitácora, y escribió el guion de la demo. | No | El equipo revisa el ZIP antes de subirlo. | **Inicio:** 00:24 · **Fin:** ~00:50 |
 
 
 **Etapa 2:** inicio 00:13 · fin 00:21 (aprobación del equipo), 8 min.
@@ -41,6 +45,7 @@ Agente usado: Claude (Opus 5.5)   Skill: mobile-app-builder (v1.2.0 al usarlo; v
 **Etapas 4 y 5:** inicio 11:21 · fin ~12:10 del 05/12/2026 (~50 min de trabajo del agente). Falta sumar el tiempo de revisión del equipo y de la configuración en la nube.
 **Cambio de alcance (etapas 2 a 5 otra vez, compras de clientas):** inicio 12:07 · fin ~12:50 (~43 min de trabajo del agente).
 **Cambio de ruta a Expo (etapas 3 a 5, decisión del profesor):** inicio 08:32 · fin ~09:15 del 06/12/2026 (~43 min de trabajo del agente).
+**Prueba en iPhone, política, Supabase y Gemini (etapas 5 y 6):** inicio 17:36 del 06/12/2026 · fin 00:23 del 07/12/2026 (~6 h 45 min de trabajo del equipo con el agente, contando las esperas de Snack y Supabase).
 
 ## Errores del agente analizados
 
@@ -84,28 +89,28 @@ Agente usado: Claude (Opus 5.5)   Skill: mobile-app-builder (v1.2.0 al usarlo; v
 - **Cómo lo detectamos:** el recorrido automatizado con Playwright no podía tocar el botón "Guardar"; al medir el ancho de cada pantalla apareció el control desbordado. La misma revisión encontró desbordes en teléfonos de 320 px.
 - **Corrección aplicada:** se fijó la posición del estilo oculto, se ajustaron los estilos para pantallas pequeñas y el recorrido ahora comprueba en cada captura que ninguna pantalla sea más ancha que el teléfono.
 - **Cambio en el skill para que no se repita:** en `references/pruebas-y-seguridad.md`, agregar a los casos límite "ninguna pantalla más ancha que el teléfono a 320 y 390 px (sin desplazamiento lateral)" y, en `references/convenciones-codigo.md`, el estilo correcto para ocultar controles accesibles.
-- **Estado:** propuesto; pendiente de aprobación del equipo.
+- **Estado:** aplicado en el skill **v1.4.0** (ver `skill/mobile-app-builder/CHANGELOG.md`).
 
 ### Error 7: el asistente por reglas daba cifras a una pregunta fuera de alcance
 - **Qué hizo el agente:** en el modo sin IA, la pregunta "¿Cuánto vendió la competencia?" coincidía con la regla de "cuánto vendió" y respondía con las ventas de Marielisa, lo que incumple HU-14 C3 ("no inventa cifras").
 - **Cómo lo detectamos:** revisión del agente antes de ejecutar las pruebas; después se agregó una prueba automática para HU-14 C3.
 - **Corrección aplicada:** las preguntas sobre la competencia o sobre datos de clientas se revisan antes que las demás reglas y reciben "No tengo esa información".
 - **Cambio en el skill para que no se repita:** en `references/funciones-inteligentes.md` (modo sin IA), indicar que las reglas evalúen primero las preguntas fuera de alcance y que cada criterio "no inventa" tenga una prueba con una pregunta que se parezca a una permitida.
-- **Estado:** propuesto; pendiente de aprobación del equipo.
+- **Estado:** aplicado en el skill **v1.4.0** (ver `skill/mobile-app-builder/CHANGELOG.md`).
 
 ### Error 8: pruebas SQL y workflow mal planteados
 - **Qué hizo el agente:** en la primera versión de `pruebas.sql`, varias pruebas leían en la misma instrucción lo que acababa de escribir una función (PostgreSQL no lo ve hasta la instrucción siguiente) o dejaban activa la sesión de otra usuaria, y fallaban aunque el esquema estaba bien. Además, el workflow buscaba los resultados en la salida normal de `psql`, que los escribe en la salida de errores, así que habría fallado siempre.
 - **Cómo lo detectamos:** al ejecutar las pruebas en PostgreSQL local (9 fallas y un error de sintaxis, todos en las pruebas) y al simular el paso del workflow.
 - **Corrección aplicada:** cada escritura va en su propia instrucción, la sesión se limpia antes de los cambios "desde el panel" y el workflow captura ambas salidas (`2>&1`).
 - **Cambio en el skill para que no se repita:** en `references/pruebas-y-seguridad.md`, agregar ambas advertencias a la sección de pruebas SQL.
-- **Estado:** propuesto; pendiente de aprobación del equipo.
+- **Estado:** aplicado en el skill **v1.4.0** (ver `skill/mobile-app-builder/CHANGELOG.md`).
 
 ### Error 9: el primer MVP dejó fuera la venta desde la app, aunque era indispensable para el negocio
 - **Qué hizo el agente:** en la Etapa 2 (fila 5), para que el MVP cupiera en el plazo, pasó a Should el catálogo, los pedidos y el registro de clientas. Estimó en días-persona como si el equipo programara a mano y no preguntó si alguna de esas historias era indispensable para el negocio. En la Etapa 4 construyó la app solo para el personal.
 - **Cómo lo detectamos:** al ver la app, el equipo preguntó si servía para vender y explicó que la compra desde la app era indispensable para Marielisa.
 - **Corrección aplicada:** se volvió a la Etapa 2 (sin programar antes), se pasaron 6 historias a Must con su cálculo, se actualizaron la Etapa 3 y el caso de negocio y luego se construyó y probó la compra completa (filas 10 a 13).
 - **Cambio en el skill para que no se repita:** en la Etapa 2, antes de priorizar, preguntar también quién escribirá el código (el equipo o el agente) y estimar aparte el tiempo de revisión y prueba del equipo; y, antes de pasar una historia del flujo principal del negocio (por ejemplo, vender) a Should, confirmarlo con el usuario en una pregunta explícita.
-- **Estado:** propuesto; pendiente de aprobación del equipo.
+- **Estado:** aplicado en el skill **v1.4.0** (ver `skill/mobile-app-builder/CHANGELOG.md`).
 
 ### Error 10: dos errores menores en las pantallas nuevas
 - **Qué hizo el agente:** (1) en "Crear cuenta", al corregir un dato y volver a enviar, seguía visible el mensaje de error anterior; (2) en el modo demostración, un comprobante PNG con fondo transparente se veía negro al convertirlo a JPEG.
@@ -119,14 +124,49 @@ Agente usado: Claude (Opus 5.5)   Skill: mobile-app-builder (v1.2.0 al usarlo; v
 - **Cómo lo detectamos:** al cambiar al catálogo real la comprobación falló y mostró que la cifra correcta es 11 (10 en stock más la unidad que estaba reservada).
 - **Corrección aplicada:** la comprobación revisa la variante exacta del pedido cancelado. La app estaba bien.
 - **Cambio en el skill para que no se repita:** en `references/pruebas-y-seguridad.md`, indicar que una comprobación de stock debe leer la fila de la variante concreta (y, si se puede, comparar el valor de antes y después), no buscar un texto en toda la pantalla.
-- **Estado:** propuesto; pendiente de aprobación del equipo.
+- **Estado:** aplicado en el skill **v1.4.0** (ver `skill/mobile-app-builder/CHANGELOG.md`).
 
 ### Error 12: al cambiar de usuaria quedaban el chat y el borrador de la anterior
 - **Qué hizo el agente:** en la app Expo guardó el borrador de venta, los filtros y el chat del asistente "mientras la app está abierta", igual que la PWA con `sessionStorage`, pero no los borró al cerrar sesión. Si otra trabajadora entraba en el mismo teléfono, veía el chat de la anterior y el borrador con el celular de una clienta.
 - **Cómo lo detectamos:** el recorrido automático contó 1 venta antes de cerrar la app y 7 después: el filtro "App" de otra usuaria seguía puesto. La PWA tenía el mismo problema.
 - **Corrección aplicada:** "Cerrar sesión", la sesión vencida y "Eliminar mi cuenta" borran esos datos (D59); el recorrido comprueba que la encargada no ve el chat de la vendedora.
 - **Cambio en el skill para que no se repita:** en `references/pruebas-y-seguridad.md`, agregar a la lista de seguridad "al cerrar sesión no quedan en el teléfono datos de la usuaria anterior (borradores, chats, filtros)" y un caso del recorrido que cambie de usuaria en el mismo teléfono.
-- **Estado:** corregido en la app; mejora del skill propuesta, pendiente de aprobación del equipo.
+- **Estado:** corregido en la app; mejora aplicada en el skill **v1.4.0**.
+
+### Error 13: la guía daba por hecho que Snack importa desde GitHub
+- **Qué hizo el agente:** la guía y la arquitectura indicaban "Import git repository" como única forma de abrir la app en Snack, sin una alternativa sin terminal.
+- **Cómo lo detectamos:** al intentarlo, Snack mostró "Git imports have been temporarily disabled". Al arrastrar los archivos, Snack conservó los de ejemplo y renombró los de la app (`App 1.js`, `assets 1`), y luego el equipo borró por error `App 1.js`.
+- **Corrección aplicada:** borrar los archivos de ejemplo antes de subir, pegar `App.js` y `package.json` desde GitHub (Raw) y elegir SDK 54. Snack y GitHub quedan como dos copias que se cambian a la vez (guía 2.1 y 2.4).
+- **Cambio en el skill:** sección "Ruta B sin terminal" en `references/arquitectura-y-stack.md`.
+- **Estado:** corregido y aplicado en el skill **v1.4.0**.
+
+### Error 14: un `index.js` que Snack no sabe usar
+- **Qué hizo el agente:** agregó `index.js` con `registerRootComponent` y `"main": "index.js"` para `npx expo start`.
+- **Cómo lo detectamos:** en el iPhone, "No default export of 'index.js' to render".
+- **Corrección aplicada:** se borró `index.js` y la línea `main`; Expo arranca desde `App.js` en Snack y con `npx expo start`.
+- **Cambio en el skill:** "Ruta B sin terminal" (punto de entrada) y Etapa 4 del `SKILL.md`.
+- **Estado:** corregido y aplicado en el skill **v1.4.0**.
+
+### Error 15: un polyfill de URL que rompía la conexión con Supabase
+- **Qué hizo el agente:** cargó `react-native-url-polyfill`, como recomendaban guías anteriores de supabase-js. Primero Snack no lo encontraba (`/auto`); el agente cambió la forma de cargarlo sin comprobarlo en el teléfono y, al conectar Supabase, la app mostró "Invalid supabaseUrl: Provided URL is malformed" aunque la dirección era correcta.
+- **Cómo lo detectamos:** capturas del iPhone enviadas por el equipo.
+- **Corrección aplicada:** se quitó el polyfill, porque Expo SDK 54 ya incluye `URL` estándar; la app se conectó a Supabase.
+- **Cambio en el skill:** "Ruta B sin terminal" (polyfill de URL).
+- **Estado:** corregido y aplicado en el skill **v1.4.0**.
+
+### Error 16: las fotos incluidas no cargaban en el iPhone
+- **Qué hizo el agente:** incluyó las 16 fotos con `require` sin respaldo; en la vista web de Snack se veían, pero en Expo Go en el iPhone salían las iniciales. Además, su primera hipótesis (que fuera por el peso de las fotos o por el cambio de nombre de la carpeta) no lo resolvió.
+- **Cómo lo detectamos:** capturas del iPhone.
+- **Corrección aplicada:** si una foto no carga, la app la busca en el repositorio público (`PHOTOS_URL`); con Supabase las fotos vienen del bucket público.
+- **Cambio en el skill:** "Ruta B sin terminal" (imágenes) y la lección de probar por el canal de entrega en la Etapa 5.
+- **Estado:** corregido y aplicado en el skill **v1.4.0**.
+
+### Error 17: no se anticipó el límite de correos del plan gratuito de Supabase
+- **Qué hizo el agente:** diseñó la recuperación de contraseña con un código de 6 dígitos que se pone en la plantilla de correo de Supabase, sin revisar que desde el 03/06/2026 el plan gratuito no permite editar plantillas con el correo por defecto (y que ese correo solo llega a direcciones del equipo).
+- **Cómo lo detectamos:** al configurar Supabase, el botón **Source** de la plantilla no se podía usar; el agente lo confirmó en el registro de cambios de Supabase.
+- **Corrección aplicada:** limitación conocida en la revisión de seguridad y en la guía: la administradora cambia la contraseña desde el panel; para producción, SMTP propio. En el modo demostración la recuperación funciona completa.
+- **Cambio en el skill:** Etapa 5 (revisar los límites del plan gratuito de cada servicio) y sección sobre los correos de Supabase en `references/arquitectura-y-stack.md`.
+- **Estado:** limitación documentada; mejora aplicada en el skill **v1.4.0**.
 
 ## Mejoras del skill anotadas por el cambio de ruta (06/12/2026)
 
@@ -137,13 +177,14 @@ Agente usado: Claude (Opus 5.5)   Skill: mobile-app-builder (v1.2.0 al usarlo; v
 | S3 | **Ruta B sin terminal:** documentar Expo Snack (importar la carpeta de la app desde un repositorio público de GitHub) y `npx expo start --tunnel` como alternativa; y mantener las pruebas fuera de la carpeta de la app para que Snack no vea código de Node. | El skill solo describía la Ruta B con la terminal y EAS. |
 | S4 | **Ruta B:** si el proyecto puede cambiar de ruta, separar desde el inicio la lógica pura (`core/`) y la interfaz de datos (`api.js`). | Gracias a eso se reutilizaron sin cambios la lógica, el modo demostración y 72 pruebas. Conviene dejarlo como regla en `references/convenciones-codigo.md`. |
 
-Estado de S1–S4: propuestas; pendientes de aprobación del equipo (no se modificó el skill en esta etapa).
+Estado de S1–S4: **aplicadas en el skill v1.4.0** (07/12/2026), junto con las mejoras de los Errores 6 a 17 (ver `skill/mobile-app-builder/CHANGELOG.md`).
 
 ## Métricas acumuladas
-- Horas invertidas con el skill: ~3 h 28 min (Etapa 1 ~20 min, Etapa 2 ~8 min, Etapa 3 ~10 min, Etapas 4 y 5 ~50 min, cambio de alcance en las etapas 2 a 5 ~43 min, ajuste del caso ~9 min, catálogo real ~20 min, incidencia "Cargando" ~5 min y cambio de ruta a Expo ~43 min; estimado por la hora de los mensajes, sin contar la revisión del equipo)
+- Horas invertidas con el skill: ~3 h 28 min hasta el 06/12/2026 por la mañana, más ~6 h 45 min de prueba en iPhone, política, Supabase y Gemini (06–07/12/2026) (Etapa 1 ~20 min, Etapa 2 ~8 min, Etapa 3 ~10 min, Etapas 4 y 5 ~50 min, cambio de alcance en las etapas 2 a 5 ~43 min, ajuste del caso ~9 min, catálogo real ~20 min, incidencia "Cargando" ~5 min y cambio de ruta a Expo ~43 min; estimado por la hora de los mensajes, sin contar la revisión del equipo)
 - Errores del agente detectados por el equipo: 5, y los 5 se convirtieron en mejoras del skill (v1.3.0)
-- Errores del agente detectados por sus propias pruebas en las etapas 4 y 5: 6 (Errores 6, 7, 8, 10, 11 y 12), con 5 mejoras del skill propuestas
-- Errores del agente detectados por el equipo después del Avance 1: 1 (Error 9, alcance del MVP), con 1 mejora del skill propuesta
+- Errores del agente detectados por sus propias pruebas en las etapas 4 y 5: 6 (Errores 6, 7, 8, 10, 11 y 12), con 5 mejoras aplicadas en el skill v1.4.0
+- Errores del agente detectados por el equipo después del Avance 1: 6 (Error 9, alcance del MVP, y Errores 13 a 17, al probar en el iPhone y configurar Supabase), todos convertidos en mejoras del skill v1.4.0
 - Costo de APIs y cuentas (USD): 0
 - Líneas de código generadas por el agente / corregidas a mano: ~8.500 / 0 en la PWA; ~8.500 / 0 en la app Expo (6.400 de `mobile/`, de las cuales ~2.400 son lógica, datos y el servicio de Supabase reutilizados de la PWA; el resto son pruebas y el recorrido)
 - Pruebas automáticas: 91 (Node) + 96 (SQL) + 1 de concurrencia + 101 comprobaciones del recorrido de la app Expo, todas en verde al 06/12/2026 (la PWA tenía 72 + 96 + 1 + 94)
+- Prueba manual en un iPhone real con Expo Go, Supabase y Gemini: recorrido completo de venta desde la app (07/12/2026); Android pendiente

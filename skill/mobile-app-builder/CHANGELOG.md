@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [1.4.0] — Avance 2, lecciones de la prueba con Expo Go
+
+Cambios tomados de la bitácora del equipo al construir y probar Marielisa App con Expo Go en un iPhone real (Errores 6 a 17 y mejoras S1 a S4).
+
+### Agregado
+- **Etapa 1 (S1):** preguntar cómo exige el profesor o el cliente que se pruebe la app y con qué teléfonos, antes de elegir la ruta (nueva sección 6b en `references/entrevista-descubrimiento.md`).
+- **Ruta B (S2, S3):** usar el SDK de Expo Go publicado en las tiendas; nueva sección "Ruta B sin terminal: Expo Go y Expo Snack" en `references/arquitectura-y-stack.md` (subir arrastrando cuando *Import git repository* está deshabilitado, sin `index.js` propio, sin polyfill de URL, respaldo de fotos en una URL pública, cambios en los dos lugares, cuenta de expo.dev en lugar de Google Play).
+- **Supabase:** sección sobre las plantillas de correo bloqueadas en el plan gratuito desde el 03/06/2026 y el SMTP propio.
+- **Etapa 5:** probar por el canal de entrega en un Android y un iPhone reales, y revisar los límites del plan gratuito de cada servicio; el criterio de salida lo incluye.
+- **Etapa 4 (S4):** separar `core/` y `services/api.js` desde el inicio (nueva sección en `references/convenciones-codigo.md`).
+- `references/pruebas-y-seguridad.md`: lecciones de los Errores 6, 8, 11 y 12 (pantallas más anchas que el teléfono, pruebas SQL, comprobaciones de stock por variante, cambio de usuaria).
+- `references/funciones-inteligentes.md`: en el modo sin IA, evaluar primero las preguntas fuera de alcance (Error 7).
+
+### Cambiado
+- **Etapa 2 (Error 9):** preguntar quién escribirá el código y no pasar a Should una historia del flujo principal del negocio sin confirmarlo con el usuario.
+
+### Motivo
+- Los problemas solo aparecieron al usar la app en un teléfono real por el canal que pidió el profesor; con estos pasos el agente los anticipa en cualquier negocio.
+
 ## [1.3.0] — Avance 1, propuestas del equipo al usar el skill
 
 Cambios que propuso el equipo en la bitácora al usar el skill v1.2.0 en un chat nuevo (etapas 1 a 3 de Marielisa App). Cada uno corrige un error que el agente cometió aun siguiendo el skill.

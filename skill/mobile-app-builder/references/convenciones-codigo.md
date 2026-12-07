@@ -38,3 +38,8 @@ En la Ruta B (Expo) usa `app/` de Expo Router para pantallas y la misma divisió
 7. Commits pequeños con prefijos: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`.
 8. Sin código muerto ni `console.log` de depuración en la versión publicada.
 9. Accesibilidad: `alt` en imágenes, `label` en campos, foco visible.
+
+## Separar lógica e interfaz de datos (agregado en v1.4.0)
+
+Guarda la lógica pura (cálculos de stock, totales, permisos, validaciones) en `core/`, sin importar React, el navegador ni el backend, y toda lectura o escritura de datos detrás de una sola interfaz (`services/api.js`) con dos implementaciones: modo demostración y nube. Así un cambio de ruta (por ejemplo, de PWA a Expo) reutiliza la lógica, el modo demostración y sus pruebas sin cambios.
+

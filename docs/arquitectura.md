@@ -5,14 +5,14 @@
 
 ## 1. Ruta y stack
 
-**Ruta elegida: B, app nativa con React Native y Expo SDK 54, probada con Expo Go** *(cambio del 06/12/2026)*. El profesor exige que la app se pruebe con **Expo Go**, así que se dejó la PWA (Ruta A0, sección 1.1) y se pasó a la Ruta B del skill. Se usa **Expo SDK 54** porque es la versión de Expo Go que está en la App Store y en Google Play: con SDK 55 o posterior las compañeras con iPhone no podrían abrir la app. El equipo sigue sin terminal: la app se abre en **Expo Snack** (en el navegador) importando la carpeta `mobile/` del repositorio de GitHub, y cualquiera la abre en su teléfono escaneando el QR con Expo Go.
+**Ruta elegida: B, app nativa con React Native y Expo SDK 54, probada con Expo Go** *(cambio del 06/12/2026)*. El profesor exige que la app se pruebe con **Expo Go**, así que se dejó la PWA (Ruta A0, sección 1.1) y se pasó a la Ruta B del skill. Se usa **Expo SDK 54** porque es la versión de Expo Go que está en la App Store y en Google Play: con SDK 55 o posterior las compañeras con iPhone no podrían abrir la app. El equipo sigue sin terminal: la app se abre en **Expo Snack** (en el navegador) con el contenido de la carpeta `mobile/` y cualquiera la abre en su teléfono escaneando el QR con Expo Go. *(07/12/2026: como Snack deshabilitó la importación desde GitHub, los archivos se suben arrastrándolos y Snack y GitHub son dos copias que se actualizan a la vez; ver `configuracion-nube.md`, 2.1 y 2.4.)*
 
 | Capa | Tecnología | Cómo se gestiona sin terminal |
 |---|---|---|
-| Interfaz | React Native 0.81 + Expo SDK 54 (JavaScript, sin TypeScript), navegación propia por nombre de pantalla | Se editan los archivos en la web de GitHub; Snack se actualiza al reimportar |
+| Interfaz | React Native 0.81 + Expo SDK 54 (JavaScript, sin TypeScript), navegación propia por nombre de pantalla | Se editan los archivos en la web de GitHub y el mismo cambio en Snack (Raw → copiar → pegar) |
 | Prueba en teléfonos | **Expo Go** (App Store y Google Play) con el QR de **Expo Snack**; alternativa en clase: `npx expo start --tunnel` | Snack funciona en el navegador; el túnel sí necesita un computador con Node (ver `configuracion-nube.md`) |
 | Datos en el teléfono | AsyncStorage (modo demostración, carrito y sesión de Supabase) | Nada que instalar: viene en Expo Go |
-| Fotos | `expo-image-picker` (galería y cámara, incluido en Expo Go) | — |
+| Fotos | `expo-image-picker` (galería y cámara, incluido en Expo Go). Las 16 fotos del modo demostración van en la app y, si el teléfono no las carga (pasó en Expo Go desde Snack en iPhone), la app las toma del repositorio público (`PHOTOS_URL`). Con Supabase vienen del bucket público `product-photos`. | — |
 | Datos e inicio de sesión | Supabase: Postgres, Auth y reglas de acceso por fila (RLS) **(sin cambios)** | Panel web de Supabase y su editor SQL |
 | Función inteligente | Supabase Edge Function `assistant`, que llama a Gemini **(sin cambios)** | Editor de funciones del panel; la clave en sus "Secrets" |
 | Política de privacidad pública | `web/privacidad.html` publicada en Cloudflare (la URL que pide el Avance 2) | El mismo despliegue de Cloudflare, ahora con la carpeta `web` |
@@ -23,9 +23,8 @@
 **Estructura del repositorio:**
 ```
 docs/                         documentación (esta carpeta)
-mobile/                       la app Expo (es la carpeta que se importa en Snack)
+mobile/                       la app Expo (es la carpeta que se sube a Snack)
 ├── App.js                    entrada: arranque, reglas de acceso, encabezado, barra inferior, avisos
-├── index.js                  entrada para `npx expo start`
 ├── app.json                  nombre, ícono, paquete Android (ec.marielisa.app), permisos de fotos
 ├── package.json              dependencias con las versiones de Expo SDK 54
 ├── assets/                   íconos, 16 fotos de prendas y el comprobante de ejemplo
@@ -327,7 +326,7 @@ flowchart LR
     UI --> CORE["core/ (stock, ventas, pedidos, insights)"]
     UI --> NAV["navigation/routes.js (acceso por perfil)"]
   end
-  SNACK["Expo Snack (código de mobile/ importado de GitHub)"] -->|"QR / enlace"| Celular
+  SNACK["Expo Snack (copia de mobile/)"] -->|"QR / enlace"| Celular
   CLOUD -->|"Auth + consultas con RLS + RPC + Storage"| SB[("Supabase Postgres")]
   CLOUD -->|"functions.invoke('assistant')"| EF["Edge Function assistant"]
   EF -->|"verifica perfil y límite"| SB
@@ -350,7 +349,9 @@ flowchart LR
 | *(nuevo)* Comprobantes falsos o de otro monto | La vendedora verifica cada comprobante contra la cuenta bancaria antes de "Pago confirmado"; puede rechazar con motivo. |
 | *(nuevo)* Una clienta ve pedidos o comprobantes ajenos | RLS por `customer_id` y carpetas privadas por usuaria en Storage; se prueba con casos que deben fallar. |
 | *(nuevo)* Cuentas falsas creadas en masa | Solo pueden ver el catálogo y pedir con su propio stock reservado por 48 h; si ocurre, activar la confirmación de correo y el CAPTCHA de Supabase. |
-| *(Ruta B)* Expo Go deja de admitir SDK 54 en las tiendas | Hoy la App Store solo tiene Expo Go para SDK 54. Si cambia, se actualiza `mobile/package.json` a la versión que indique Expo Go y se vuelve a importar en Snack; la lógica no cambia. |
-| *(Ruta B)* Snack no importa el repositorio (privado o con error) | El repositorio debe ser público para Snack; si falla, se usa `npx expo start --tunnel` desde un computador del laboratorio. |
+| *(Ruta B)* Expo Go deja de admitir SDK 54 en las tiendas | Hoy la App Store solo tiene Expo Go para SDK 54. Si cambia, se actualiza `mobile/package.json` a la versión que indique Expo Go y se cambia la versión en Snack; la lógica no cambia. |
+| *(Ruta B)* Snack no importa el repositorio *(ocurrió: Expo deshabilitó la importación desde GitHub)* | Se suben los archivos arrastrándolos y se mantienen dos copias (Snack y GitHub); si Snack falla, `npx expo start --tunnel` desde un computador del laboratorio. |
+| *(Ruta B, nuevo)* Una librería o un archivo funciona en el navegador pero no en Expo Go *(ocurrió: `index.js`, `react-native-url-polyfill` y las fotos incluidas)* | Probar cada cambio en un iPhone y un Android reales; Snack arranca desde `App.js`, Expo SDK 54 ya trae `URL` y las fotos tienen respaldo en el repositorio público. |
+| *(nuevo)* El plan gratuito de Supabase no permite editar las plantillas de correo (desde el 03/06/2026) | La recuperación de contraseña por correo con código queda para cuando haya un SMTP propio; mientras tanto, la administradora cambia la contraseña desde el panel. |
 | *(Ruta B)* Diferencias entre Android y iPhone (teclado, permisos de fotos) | Prueba manual con teléfonos reales de las dos plataformas (M1–M23 de `plan-pruebas.md`). |
 | El equipo no puede ejecutar pruebas sin terminal | Se puede usar un workflow de GitHub Actions con `node --test` (creado desde la web) o un computador del laboratorio. |
