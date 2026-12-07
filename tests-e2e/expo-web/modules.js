@@ -7,5 +7,4 @@ export const ALIASES = {
   'expo-status-bar': 'export { StatusBar } from "./shims/others.js";',
   'expo-image-picker': 'import { ImagePicker } from "./shims/others.js"; export const { requestMediaLibraryPermissionsAsync, requestCameraPermissionsAsync, launchImageLibraryAsync, launchCameraAsync } = ImagePicker;',
   '@supabase/supabase-js': 'export { createClient } from "./shims/others.js";',
-  'react-native-url-polyfill': 'export const setupURLPolyfill = () => {};',
 };
