@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, font, radius, space } from './theme.js';
-import { photoSource } from './photos.js';
+import { photoFallback, photoSource } from './photos.js';
 
 export function Txt({ style, muted, small, bold, center, children, ...rest }) {
   return (
@@ -310,8 +310,8 @@ function initials(name) {
 
 /** Product photo: big (catalog, detail, 3:4) or small thumbnail. Initials if there is no photo. */
 export function Photo({ url, name, big, style }) {
-  const [failed, setFailed] = useState(false);
-  const source = failed ? null : photoSource(url);
+  const [tries, setTries] = useState(0); // 0 = bundled or stored photo, 1 = web copy, 2 = initials
+  const source = tries === 0 ? photoSource(url) : tries === 1 ? photoFallback(url) : null;
   const box = big ? styles.photoBig : styles.thumb;
   if (!source) {
     return (
@@ -326,7 +326,7 @@ export function Photo({ url, name, big, style }) {
       style={[box, style]}
       resizeMode="cover"
       accessibilityLabel={`Foto de ${name || 'la prenda'}`}
-      onError={() => setFailed(true)}
+      onError={() => setTries((t) => (t === 0 && photoFallback(url) ? 1 : 2))}
     />
   );
 }

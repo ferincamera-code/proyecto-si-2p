@@ -1,6 +1,8 @@
 // Photos included in the app (demo mode). The demo data stores "asset:<name>"; Supabase stores a
 // public https address; a photo taken on the phone in demo mode is a file address (file://...).
 // React Native needs one `require` per image, so each photo is listed here.
+import { CONFIG } from '../config.js';
+
 const BUNDLED = {
   'b01-royal-top': require('../../assets/productos/b01-royal-top.jpg'),
   'b02-blusa-opera': require('../../assets/productos/b02-blusa-opera.jpg'),
@@ -26,4 +28,15 @@ export function photoSource(url) {
   if (!url) return null;
   if (url.startsWith('asset:')) return BUNDLED[url.slice(6)] || null;
   return { uri: url };
+}
+
+/**
+ * Second try for a bundled photo that did not load (it happened in Expo Go opened from Snack): the same
+ * file in the public GitHub repository (mobile/assets/). Null if PHOTOS_URL is empty.
+ */
+export function photoFallback(url) {
+  if (!url || !url.startsWith('asset:') || !CONFIG.PHOTOS_URL) return null;
+  const name = url.slice(6);
+  const file = name === 'comprobante-ejemplo' ? 'comprobante-ejemplo.png' : `productos/${name}.jpg`;
+  return { uri: `${CONFIG.PHOTOS_URL.replace(/\/$/, '')}/${file}` };
 }

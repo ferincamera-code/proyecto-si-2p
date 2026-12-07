@@ -2,7 +2,6 @@
   "name": "marielisa-app",
   "version": "2.0.0",
   "private": true,
-  "main": "index.js",
   "description": "Marielisa App con React Native + Expo SDK 54 (se prueba con Expo Go). Las versiones de las dependencias son las que Expo SDK 54 indica para Expo Go.",
   "scripts": {
     "start": "expo start",
