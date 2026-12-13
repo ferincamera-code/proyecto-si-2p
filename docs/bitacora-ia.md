@@ -38,6 +38,7 @@ Agente usado: Claude (Opus 5.5)   Skill: mobile-app-builder (v1.2.0 al usarlo; v
 | 19 | 2026-12-06 | 6. Política de privacidad publicada | "vamos con el punto 1"; la dirección de Cloudflare; "2. no pongas" (sin correo), "1 año", "2 años". | Comprobó que la página publicada era la política v1.0, completó los plazos, quitó el correo, usó Instagram (@marielisa.ec) como contacto, puso `PRIVACY_URL` en la app y verificó que la política de la app y la web sigan iguales (prueba automática). | No | El equipo decidió los plazos y no publicar un correo. | **Inicio:** 22:57 · **Fin:** 23:09 (12 min) |
 | 20 | 2026-12-06/07 | 4 y 5. Supabase y Gemini en la nube | Capturas de cada paso: esquema, tablas, Storage, inicio de sesión, cuentas del personal, catálogo, función `assistant`, secreto y clave publishable. | Guió la configuración paso a paso, comprobó cada captura (12 tablas con RLS, `payment-proofs` privado, 16 prendas y 48 variantes, secreto guardado), preparó `config.js` con `DEMO: false` y forzó el modo demostración en el recorrido automático para que Actions siga en verde. Buscó por qué no se podía editar la plantilla de correo. | Sí (Error 17) | Recorrido completo en el iPhone con datos reales: ingreso de stock, pedido de una clienta con comprobante, pago confirmado, listo para retirar, entregado y asistente "Generado por IA". | **Inicio:** 23:09 · **Fin:** 00:23 (~1 h 14 min) |
 | 21 | 2026-12-07 | Mejora del skill (v1.4.0) y cierre del Avance 2 | "hazme el zip para ya terminar el avance 2" | Aplicó S1–S4 y las mejoras de los Errores 6 a 17 en el skill (v1.4.0 y CHANGELOG), actualizó la guía, la arquitectura, el plan de pruebas, la revisión de seguridad y esta bitácora, y escribió el guion de la demo. | No | El equipo revisa el ZIP antes de subirlo. | **Inicio:** 00:24 · **Fin:** ~00:50 |
+| 22 | 2026-12-12/13 | 6. Prueba cerrada con testers | "me sale: This playground belongs to ferincamera…", "ya tengo 3 personas en el form" y las capturas del formulario. | Buscó la causa (regla de Expo Go del 12/05/2026), explicó cómo invitar a los testers como miembros y el respaldo en el navegador, y armó la tabla de testers y la lista de hallazgos a partir del formulario. | Sí (Error 18) | Una tester no pudo abrir la app en Expo Go en su teléfono y la probó en la vista web de Snack. | **Inicio:** 12/12 12:00 · **Fin:** 13/12 15:21 (con la espera de los testers) |
 
 
 **Etapa 2:** inicio 00:13 · fin 00:21 (aprobación del equipo), 8 min.
@@ -168,6 +169,13 @@ Agente usado: Claude (Opus 5.5)   Skill: mobile-app-builder (v1.2.0 al usarlo; v
 - **Cambio en el skill:** Etapa 5 (revisar los límites del plan gratuito de cada servicio) y sección sobre los correos de Supabase en `references/arquitectura-y-stack.md`.
 - **Estado:** limitación documentada; mejora aplicada en el skill **v1.4.0**.
 
+### Error 18: no se previó que Expo Go solo abre proyectos de la propia cuenta
+- **Qué hizo el agente:** indicó que bastaba compartir el enlace del Snack para que cualquier tester abriera la app en Expo Go, sin revisar que desde el 12/05/2026 Expo Go solo carga proyectos de la cuenta con la que se inicia sesión o de una organización de la que se es miembro.
+- **Cómo lo detectamos:** al escanear el QR, otros teléfonos mostraron "This playground belongs to ferincamera"; una tester tuvo que probar la app en la vista web de Snack desde su computadora.
+- **Corrección aplicada:** cada tester crea una cuenta gratuita de Expo y se le invita como miembro de la cuenta `ferincamera`; la vista web de Snack queda como respaldo.
+- **Cambio en el skill:** pendiente para la v2 (Avance 3): en "Ruta B sin terminal", explicar que los testers necesitan cuenta de Expo y ser miembros, y planificar las invitaciones antes de la prueba cerrada.
+- **Estado:** corregido en el proceso; mejora del skill pendiente.
+
 ## Mejoras del skill anotadas por el cambio de ruta (06/12/2026)
 
 | # | Mejora | Por qué |
@@ -183,7 +191,7 @@ Estado de S1–S4: **aplicadas en el skill v1.4.0** (07/12/2026), junto con las 
 - Horas invertidas con el skill: ~3 h 28 min hasta el 06/12/2026 por la mañana, más ~6 h 45 min de prueba en iPhone, política, Supabase y Gemini (06–07/12/2026) (Etapa 1 ~20 min, Etapa 2 ~8 min, Etapa 3 ~10 min, Etapas 4 y 5 ~50 min, cambio de alcance en las etapas 2 a 5 ~43 min, ajuste del caso ~9 min, catálogo real ~20 min, incidencia "Cargando" ~5 min y cambio de ruta a Expo ~43 min; estimado por la hora de los mensajes, sin contar la revisión del equipo)
 - Errores del agente detectados por el equipo: 5, y los 5 se convirtieron en mejoras del skill (v1.3.0)
 - Errores del agente detectados por sus propias pruebas en las etapas 4 y 5: 6 (Errores 6, 7, 8, 10, 11 y 12), con 5 mejoras aplicadas en el skill v1.4.0
-- Errores del agente detectados por el equipo después del Avance 1: 6 (Error 9, alcance del MVP, y Errores 13 a 17, al probar en el iPhone y configurar Supabase), todos convertidos en mejoras del skill v1.4.0
+- Errores del agente detectados por el equipo después del Avance 1: 6 (Error 9, alcance del MVP, y Errores 13 a 17, al probar en el iPhone y configurar Supabase), todos convertidos en mejoras del skill v1.4.0; más el Error 18 (testers y cuentas de Expo Go), pendiente para la v2
 - Costo de APIs y cuentas (USD): 0
 - Líneas de código generadas por el agente / corregidas a mano: ~8.500 / 0 en la PWA; ~8.500 / 0 en la app Expo (6.400 de `mobile/`, de las cuales ~2.400 son lógica, datos y el servicio de Supabase reutilizados de la PWA; el resto son pruebas y el recorrido)
 - Pruebas automáticas: 91 (Node) + 96 (SQL) + 1 de concurrencia + 101 comprobaciones del recorrido de la app Expo, todas en verde al 06/12/2026 (la PWA tenía 72 + 96 + 1 + 94)
