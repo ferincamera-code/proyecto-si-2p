@@ -1,0 +1,68 @@
+name: Reportar un defecto
+description: Algo de Marielisa App no funciona como dice la historia de usuario
+title: "[Defecto] "
+labels: ["defecto"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por probar Marielisa App. Usa datos inventados y no pongas datos personales reales ni contraseñas.
+  - type: input
+    id: version
+    attributes:
+      label: Versión y dispositivo
+      description: Versión de la app, modelo del teléfono y versión de Android o iOS
+      placeholder: "2.0.0 · iPhone · iOS 18"
+    validations:
+      required: true
+  - type: dropdown
+    id: perfil
+    attributes:
+      label: Perfil con el que probaste
+      options:
+        - Clienta sin cuenta
+        - Clienta con cuenta
+        - Vendedora
+        - Encargada de inventario
+        - Administradora
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Abrir la app en Expo Go
+        2. Tocar ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
+  - type: textarea
+    id: obtenido
+    attributes:
+      label: Resultado obtenido
+    validations:
+      required: true
+  - type: dropdown
+    id: gravedad
+    attributes:
+      label: Gravedad
+      options:
+        - "4 · Crítico: impide usar la app o expone datos"
+        - "3 · Alto: bloquea una historia de usuario"
+        - "2 · Medio: funciona, pero con error o confusión"
+        - "1 · Bajo: cosmético"
+    validations:
+      required: true
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Evidencia
+      description: Captura, video o referencia al formulario
+    validations:
+      required: true
