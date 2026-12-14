@@ -50,7 +50,8 @@ export const MOVEMENT_LABELS = { entry: 'Ingreso', adjustment: 'Ajuste', sale: '
 export const DEFAULT_SETTINGS = {
   lowStockThreshold: 3, // SUPUESTO (HU-12)
   aiDailyLimit: 30, // SUPUESTO (HU-14)
-  privacyVersion: '1.0',
+  customerAiDailyLimit: 10, // SUPUESTO (HU-21): questions per customer per day
+  privacyVersion: '1.1', // 1.1 (13/12/2026): the policy explains the customer assistant
   duplicateWindowMinutes: 10,
   shippingFee: 5, // SUPUESTO (HU-08 C7)
   orderPaymentHours: 48, // SUPUESTO (HU-08 C5)

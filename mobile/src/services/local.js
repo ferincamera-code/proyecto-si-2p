@@ -3,7 +3,7 @@
 // app can be shown and tested without Supabase. Reused from the web version with two additions: the
 // recovery code and photos kept as a file address on the phone instead of inside the data.
 import { AppError, OFFLINE_MESSAGE } from '../core/errors.js';
-import { CHANNELS } from '../core/catalog.js';
+import { CHANNELS, DEFAULT_SETTINGS } from '../core/catalog.js';
 import { STAFF_ROLES } from '../core/roles.js';
 import { dayKey, saleNumber, variantLabel } from '../core/format.js';
 import { computeMovement } from '../core/stock.js';
@@ -84,7 +84,7 @@ export function createLocalApi({
   // ---------- Orders (same rules as the SQL functions) ----------
   function orderView(db, o) {
     return {
-      id: o.id, status: o.status, deliveryMethod: o.deliveryMethod, customerName: o.customerName, customerPhone: o.customerPhone,
+      id: o.id, customerId: o.customerId, status: o.status, deliveryMethod: o.deliveryMethod, customerName: o.customerName, customerPhone: o.customerPhone,
       shippingAddress: o.shippingAddress, subtotal: o.subtotal, shippingFee: o.shippingFee, total: o.total,
       paymentDueAt: o.paymentDueAt, proofUploadedAt: o.proofUploadedAt, hasProof: Boolean(o.proofPath), proofName: o.proofName,
       proofType: o.proofType, rejectionReason: o.rejectionReason, saleId: o.saleId, customerDeleted: o.customerDeleted,
@@ -277,6 +277,7 @@ export function createLocalApi({
         shippingFee: s.shippingFee, orderPaymentHours: s.orderPaymentHours, bankName: s.bankName,
         bankAccountType: s.bankAccountType, bankAccountNumber: s.bankAccountNumber, bankAccountHolder: s.bankAccountHolder,
         privacyVersion: s.privacyVersion,
+        customerAiDailyLimit: s.customerAiDailyLimit ?? DEFAULT_SETTINGS.customerAiDailyLimit,
       };
     },
 
@@ -610,7 +611,7 @@ export function createLocalApi({
 
     async getAiUsageToday() {
       const db = load();
-      const user = requireRole(db);
+      const user = requireRole(db, [...STAFF_ROLES, 'customer']);
       return db.aiUsage[`${user.id}|${dayKey(now())}`] || 0;
     },
 
@@ -623,6 +624,24 @@ export function createLocalApi({
       const key = `${user.id}|${dayKey(now())}`;
       const used = db.aiUsage[key] || 0;
       if (used >= db.settings.aiDailyLimit) throw new AppError('ai_limit', 'Llegaste al límite de consultas de hoy');
+      db.aiUsage[key] = used + 1;
+      save(db);
+      throw new AppError('ai_unavailable', 'Modo demostración: respuesta calculada sin IA', { demo: true });
+    },
+
+    /**
+     * HU-21: customer assistant in demo mode. The role comes from the session (never from the screen):
+     * only a customer can use it, with her own daily limit. Demo has no AI, so the screen answers by rules.
+     */
+    async askCustomerAssistant() {
+      requireOnline();
+      await wait();
+      const db = load();
+      const user = requireRole(db, ['customer']);
+      const limit = db.settings.customerAiDailyLimit ?? DEFAULT_SETTINGS.customerAiDailyLimit;
+      const key = `${user.id}|${dayKey(now())}`;
+      const used = db.aiUsage[key] || 0;
+      if (used >= limit) throw new AppError('ai_limit', 'Llegaste al límite de consultas de hoy');
       db.aiUsage[key] = used + 1;
       save(db);
       throw new AppError('ai_unavailable', 'Modo demostración: respuesta calculada sin IA', { demo: true });

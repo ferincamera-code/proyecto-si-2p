@@ -8,7 +8,7 @@ export const PRIVACY_POLICY = [
     "type": "meta",
     "parts": [
       {
-        "text": "Versión 1.0 · vigente desde el 06/12/2026"
+        "text": "Versión 1.1 · vigente desde el 13/12/2026"
       }
     ]
   },
@@ -52,7 +52,7 @@ export const PRIVACY_POLICY = [
         "bold": true
       },
       {
-        "text": " para comprar desde la app: nombre, correo, celular, la cédula solo si la escribe (es opcional, para facturar a su nombre), la dirección de envío, sus pedidos, las fotos de los comprobantes de transferencia que sube y la fecha y versión en que aceptó esta política."
+        "text": " para comprar desde la app: nombre, correo, celular, la cédula solo si la escribe (es opcional, para facturar a su nombre), la dirección de envío, sus pedidos, las fotos de los comprobantes de transferencia que sube, la fecha y versión en que aceptó esta política y cuántas preguntas hace cada día al asistente de la app (para el límite diario)."
       }
     ]
   },
@@ -148,6 +148,14 @@ export const PRIVACY_POLICY = [
     ]
   },
   {
+    "type": "li",
+    "parts": [
+      {
+        "text": "Responder en el asistente de la app tus preguntas sobre las prendas, cómo comprar y tus pedidos."
+      }
+    ]
+  },
+  {
     "type": "p",
     "parts": [
       {
@@ -183,7 +191,7 @@ export const PRIVACY_POLICY = [
     "type": "li",
     "parts": [
       {
-        "text": "El asistente con inteligencia artificial (Google Gemini) recibe solo cifras de stock y ventas. "
+        "text": "El asistente del personal, con inteligencia artificial (Google Gemini), recibe solo cifras de stock y ventas. "
       },
       {
         "text": "Nunca recibe nombres ni celulares de clientas.",
@@ -198,7 +206,22 @@ export const PRIVACY_POLICY = [
     "type": "li",
     "parts": [
       {
-        "text": "Proveedores que guardan o procesan los datos por cuenta del negocio: Supabase (base de datos, inicio de sesión y archivos) y Google (asistente, sin datos personales). Expo entrega la app al teléfono (Expo Go) y Cloudflare publica esta página; ninguno de los dos recibe los datos que se guardan en la app."
+        "text": "El asistente de la clienta (también con Google Gemini) recibe solo el catálogo público (prendas, precios, tallas y colores, y si cada uno está \"Disponible\" o \"Agotada\", sin cantidades), las reglas de compra y los pedidos de la clienta que pregunta (número, estado, prendas y total). "
+      },
+      {
+        "text": "Nunca recibe su nombre, cédula, correo, celular ni dirección, ni datos de otras clientas o de las ventas del negocio.",
+        "bold": true
+      },
+      {
+        "text": " Sus respuestas se marcan como \"Generado por IA\" y cada clienta tiene un límite de preguntas por día."
+      }
+    ]
+  },
+  {
+    "type": "li",
+    "parts": [
+      {
+        "text": "Proveedores que guardan o procesan los datos por cuenta del negocio: Supabase (base de datos, inicio de sesión y archivos) y Google (asistentes con IA; no recibe nombres, cédulas, correos, celulares ni direcciones). Expo entrega la app al teléfono (Expo Go) y Cloudflare publica esta página; ninguno de los dos recibe los datos que se guardan en la app."
       }
     ]
   },
@@ -214,13 +237,7 @@ export const PRIVACY_POLICY = [
     "type": "li",
     "parts": [
       {
-        "text": "Datos del personal: mientras trabaje en el negocio y hasta "
-      },
-      {
-        "text": "1 año"
-      },
-      {
-        "text": " después."
+        "text": "Datos del personal: mientras trabaje en el negocio y hasta 1 año después."
       }
     ]
   },
@@ -236,13 +253,7 @@ export const PRIVACY_POLICY = [
     "type": "li",
     "parts": [
       {
-        "text": "Nombre y celular de clientas en las ventas y pedidos: hasta "
-      },
-      {
-        "text": "2 años"
-      },
-      {
-        "text": " desde la compra. Las ventas sin datos personales se conservan para la contabilidad del negocio."
+        "text": "Nombre y celular de clientas en las ventas y pedidos: hasta 2 años desde la compra. Las ventas sin datos personales se conservan para la contabilidad del negocio."
       }
     ]
   },
@@ -280,10 +291,7 @@ export const PRIVACY_POLICY = [
         "bold": true
       },
       {
-        "text": " en Instagram"
-      },
-      {
-        "text": " indicando tu nombre y tu celular. Responderemos en un plazo máximo de 15 días. Si no estás conforme con la respuesta, puedes acudir a la Superintendencia de Protección de Datos Personales."
+        "text": " en Instagram indicando tu nombre y tu celular. Responderemos en un plazo máximo de 15 días. Si no estás conforme con la respuesta, puedes acudir a la Superintendencia de Protección de Datos Personales."
       }
     ]
   },

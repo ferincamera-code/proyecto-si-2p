@@ -51,7 +51,8 @@ select t_err('T04 HU-03 C3: la clienta no puede subirse a administradora',
   $$update profiles set role = 'admin' where id = auth.uid()$$, 'Solo la administradora');
 select t_err('T05 HU-01 C2: la clienta no puede registrar ventas',
   $$select register_sale('store', '[{"variant_id":1,"quantity":1}]', null, null, gen_random_uuid(), false)$$, 'permiso');
-select t_err('T06 HU-14 C5: la clienta no puede usar el asistente', $$select consume_ai_quota()$$, 'acceso al asistente');
+select t_ok('T06 HU-14 C5 y HU-21 C6: la clienta solo obtiene el modo de clienta, nunca el del personal',
+  (select q ->> 'mode' = 'customer' and (q ->> 'limit')::int = 10 from (select consume_ai_quota() as q) x));
 select t_err('T07 la clienta no puede insertar ventas directamente',
   $$insert into sales (channel, client_request_id, seller_id) values ('store', gen_random_uuid(), auth.uid())$$, 'permission denied');
 reset role;
@@ -179,9 +180,9 @@ select t_err('T40 HU-03 C4: la única administradora no puede quitarse el perfil
   $$update profiles set role = 'seller' where id = auth.uid()$$, 'Debe existir al menos una administradora');
 select t_err('T41 HU-15 C2: aceptar una versión que no es la vigente',
   $$select accept_privacy('0.9')$$, 'no es la vigente');
-select accept_privacy('1.0');
+select accept_privacy('1.1');
 select t_ok('T42 HU-15 C2: se guarda versión y fecha de aceptación',
-  (select privacy_version = '1.0' and privacy_accepted_at is not null from profiles where id = auth.uid()));
+  (select privacy_version = '1.1' and privacy_accepted_at is not null from profiles where id = auth.uid()));
 select t_ok('T43 staff_directory devuelve solo al personal', (select count(*) from staff_directory()) = 4);
 reset role;
 
@@ -225,15 +226,15 @@ select t_ok('T50 cédula ficticia con dígito verificador válido', is_valid_ced
 
 -- Registro de clientas (como lo hace supabase.auth.signUp con los datos del formulario)
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-0000000000e1', 'clienta1@demo.ec', '{"full_name":"María Ejemplo","phone":"0990000001","cedula":"1203456783","privacy_version":"1.0"}'),
-  ('00000000-0000-0000-0000-0000000000e2', 'clienta2@demo.ec', '{"full_name":"Daniela Prueba","phone":"0990000002","privacy_version":"1.0"}');
+  ('00000000-0000-0000-0000-0000000000e1', 'clienta1@demo.ec', '{"full_name":"María Ejemplo","phone":"0990000001","cedula":"1203456783","privacy_version":"1.1"}'),
+  ('00000000-0000-0000-0000-0000000000e2', 'clienta2@demo.ec', '{"full_name":"Daniela Prueba","phone":"0990000002","privacy_version":"1.1"}');
 select t_ok('T51 HU-02 C1 y HU-15: la clienta queda como customer, con celular y política aceptada',
-  (select role = 'customer' and privacy_version = '1.0' and privacy_accepted_at is not null from profiles where id = '00000000-0000-0000-0000-0000000000e1')
+  (select role = 'customer' and privacy_version = '1.1' and privacy_accepted_at is not null from profiles where id = '00000000-0000-0000-0000-0000000000e1')
   and (select phone = '0990000001' and cedula = '1203456783' from customer_profiles where user_id = '00000000-0000-0000-0000-0000000000e1'));
 select t_ok('T52 HU-02 C2: sin cédula la cuenta se crea igual',
   (select cedula is null from customer_profiles where user_id = '00000000-0000-0000-0000-0000000000e2'));
 select t_err('T53 HU-02 C3: cédula con dígito verificador inválido no crea la cuenta',
-  $$insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'x@demo.ec', '{"full_name":"X","phone":"0990000003","cedula":"1203456789","privacy_version":"1.0"}')$$,
+  $$insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'x@demo.ec', '{"full_name":"X","phone":"0990000003","cedula":"1203456789","privacy_version":"1.1"}')$$,
   'Cédula no válida');
 select t_err('T54 HU-02 C5 y HU-15: sin aceptar la política no se crea la cuenta',
   $$insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'y@demo.ec', '{"full_name":"Y","phone":"0990000004"}')$$,
@@ -348,6 +349,45 @@ reset role;
 select t_ok('T87 HU-08 C5: sin comprobante en 48 h el pedido se cancela y las unidades vuelven',
   (select status = 'cancelled' from orders where id = 3) and (select stock from product_variants where id = 5) = 2
   and exists (select 1 from stock_movements where order_id = 3 and type = 'order_cancel' and quantity = 2));
+
+-- =============== Asistente de la clienta (HU-21) ===============
+select set_config('request.jwt.claim.sub', '', false); -- desde el panel
+update settings set value = '2' where key = 'customer_ai_daily_limit';
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e1', false);
+set role authenticated;
+select t_ok('T93 HU-21 C7: la clienta tiene su propio límite diario (2 permitidas, la 3.ª no)',
+  (consume_ai_quota() ->> 'allowed')::boolean and (consume_ai_quota() ->> 'allowed')::boolean
+  and not (consume_ai_quota() ->> 'allowed')::boolean);
+create temp table t_ctx as select customer_assistant_context() as c;
+select t_ok('T94 HU-21 C9: el contexto solo tiene tienda, reglas de compra, catálogo y sus pedidos',
+  (select array_agg(k order by k) from t_ctx, jsonb_object_keys(c) k) = array['catalogo', 'mis_pedidos', 'reglas_de_compra', 'tienda']);
+select t_ok('T95 HU-21 C1 y C9: el catálogo dice Disponible o Agotada por talla y color, sin cantidades',
+  (select bool_and(v ->> 'disponibilidad' in ('Disponible', 'Agotada'))
+          and bool_and((select array_agg(k order by k) from jsonb_object_keys(v) k) = array['color', 'disponibilidad', 'talla'])
+          and bool_or(v ->> 'disponibilidad' = 'Agotada')
+   from t_ctx, jsonb_array_elements(c -> 'catalogo') p, jsonb_array_elements(p -> 'tallas_y_colores') v)
+  and position('"stock' in (select c::text from t_ctx)) = 0);
+select t_ok('T96 HU-21 C4 y C9: solo sus pedidos (#0001 y #0002), sin datos de otras clientas ni sus propios datos personales',
+  (select jsonb_array_length(c -> 'mis_pedidos') = 2
+          and (select array_agg(p ->> 'numero' order by p ->> 'numero') from jsonb_array_elements(c -> 'mis_pedidos') p) = array['#0001', '#0002']
+          and position('#0003' in c::text) = 0 and position('Daniela' in c::text) = 0 and position('0990000002' in c::text) = 0
+          and position('María' in c::text) = 0 and position('0990000001' in c::text) = 0 and position('Av. Ejemplo' in c::text) = 0
+          and position('1203456783' in c::text) = 0 and position('clienta1@' in c::text) = 0
+   from t_ctx));
+select t_ok('T97 HU-21 C4: cada pedido trae número, estado, prendas y total',
+  (select p ->> 'estado' = 'Enviado' and (p ->> 'total_usd')::numeric = 75 and p -> 'prendas' -> 0 ->> 'prenda' is not null
+   from t_ctx, jsonb_array_elements(c -> 'mis_pedidos') p where p ->> 'numero' = '#0001'));
+drop table t_ctx;
+reset role;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', false);
+set role authenticated;
+select t_ok('T98 HU-21 C6: la vendedora sigue en modo del personal', consume_ai_quota() ->> 'mode' = 'staff');
+select t_err('T99 HU-21 C6: el contexto de la clienta no es para el personal', $$select customer_assistant_context()$$, 'solo para clientas');
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+set role anon;
+select t_err('T100 HU-21: sin sesión no se pide el contexto de la clienta', $$select customer_assistant_context()$$, 'permission denied');
+reset role;
 
 -- =============== Borrar la cuenta (HU-16) ===============
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e1', false);

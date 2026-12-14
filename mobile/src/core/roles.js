@@ -30,9 +30,9 @@ const ROUTE_PERMISSIONS = {
   'gestion-pedido': 'orders.manage',
 };
 
-// Screens of the customer side (HU-07, HU-08, HU-16, HU-18).
+// Screens of the customer side (HU-07, HU-08, HU-16, HU-18, HU-21).
 export const PUBLIC_SHOP_ROUTES = ['catalogo', 'tienda-prenda', 'carrito'];
-export const CUSTOMER_ROUTES = ['pedido', 'mis-pedidos', 'cuenta'];
+export const CUSTOMER_ROUTES = ['pedido', 'mis-pedidos', 'cuenta', 'asistente-clienta'];
 
 export function isCustomer(user) {
   return Boolean(user && user.active !== false && user.role === 'customer');

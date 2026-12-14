@@ -1,6 +1,6 @@
 # Mapa de pantallas — Marielisa App (MVP con compras de clientas)
 
-**Etapa 3 · Arquitectura y diseño** · 05/12/2026 (actualizado a las 12:15 por el cambio de alcance)
+**Etapa 3 · Arquitectura y diseño** · 05/12/2026 (actualizado a las 12:15 por el cambio de alcance y el 13/12/2026 para la versión 2.1.0)
 **Alcance:** las 15 historias Must (HU-01, 02, 04, 05, 06, 07, 08, 09, 10, 11, 12, 14, 15, 16 y 18). La app la usan el personal y las clientas.
 **Prototipo:** `prototipo/index.html` (se abre en el navegador) y las imágenes `prototipo/img/`.
 
@@ -32,13 +32,14 @@
 | P20 | Mi cuenta | Ver mis datos, la política, cerrar sesión y eliminar la cuenta | HU-15, HU-16 | Clientas |
 | P21 | Pedidos (personal) | Ver los pedidos de la app por estado | HU-09 | Administradora, vendedora |
 | P22 | Detalle del pedido | Ver el comprobante y cambiar el estado; cancelar | HU-09 | Administradora, vendedora |
+| P23 | Asistente de la clienta *(2.1.0)* | Preguntar por prendas, tallas, precios, pago, entrega y mis pedidos; "Contactar a Marielisa" | HU-21 | Clientas con cuenta |
 
-**Cobertura:** cada historia Must aparece en al menos una pantalla: HU-01 (P1, P2, P4, P13), HU-02 (P1, P14), HU-04 (P8, P9), HU-05 (P8, P10), HU-06 (P5, P6), HU-07 (P15, P16), HU-08 (P16, P17, P18), HU-09 (P4, P5, P21, P22), HU-10 (P6, P7), HU-11 (P4, P6, P17), HU-12 (P4, P8, P11), HU-14 (P12), HU-15 (P1, P3, P5, P6, P13, P14, P20), HU-16 (P20) y HU-18 (P18, P19).
+**Cobertura:** cada historia Must aparece en al menos una pantalla: HU-01 (P1, P2, P4, P13), HU-02 (P1, P14), HU-04 (P8, P9), HU-05 (P8, P10), HU-06 (P5, P6), HU-07 (P15, P16), HU-08 (P16, P17, P18), HU-09 (P4, P5, P21, P22), HU-10 (P6, P7), HU-11 (P4, P6, P17), HU-12 (P4, P8, P11), HU-14 (P12), HU-15 (P1, P3, P5, P6, P13, P14, P20), HU-16 (P20) y HU-18 (P18, P19). Versión 2.1.0: HU-21 (P23).
 
 ## 2. Navegación
 
 **Personal:** barra inferior con 5 pestañas, **Inicio · Ventas · Inventario · Asistente · Más**. Pedidos (P21) se abre desde Ventas o desde el aviso de Inicio.
-**Clientas:** barra inferior con 4 pestañas, **Catálogo · Carrito · Mis pedidos · Cuenta**. Sin sesión se ven Catálogo y Carrito, y en la barra superior aparece "Ingresar".
+**Clientas:** barra inferior con 5 pestañas desde la versión 2.1.0, **Catálogo · Carrito · Asistente · Mis pedidos · Cuenta** (antes eran 4). Sin sesión se ven Catálogo y Carrito, y en la barra superior aparece "Ingresar". En la cabecera del Catálogo está el logo "M" junto al título y, a la derecha, un ícono de carrito con el número de prendas (H6). "Contactar a Marielisa" (Instagram del negocio) aparece en Mi cuenta, en el pedido de la clienta y en su asistente (H4).
 Las acciones que un perfil no puede hacer no se muestran, y cada pantalla revisa el perfil aunque se escriba su dirección.
 
 ```mermaid
@@ -55,6 +56,7 @@ flowchart TD
   subgraph Clienta["Barra de la clienta"]
     P15["P15 Catálogo"]
     P17["P17 Carrito"]
+    P23["P23 Asistente de la clienta"]
     P19["P19 Mis pedidos"]
     P20["P20 Mi cuenta"]
   end
@@ -63,6 +65,10 @@ flowchart TD
   P17 -->|"Confirmar pedido"| P18["P18 Pedido y pago"]
   P19 --> P18
   P20 -->|"Eliminar mi cuenta"| P15
+  P15 -->|"Ícono del carrito"| P17
+  P23 -->|"Contactar a Marielisa"| IG["Instagram del negocio"]
+  P20 -->|"Contactar a Marielisa"| IG
+  P18 -->|"Contactar a Marielisa"| IG
 
   subgraph Personal["Barra del personal"]
     P4
@@ -102,6 +108,7 @@ flowchart TD
 | P17 Carrito | No | No | No | Sí | Arma el carrito; para confirmar debe ingresar |
 | P18, P19 y P20 Pedidos y cuenta | No | No | No | Solo los suyos | No |
 | P21 y P22 Pedidos y comprobantes | Sí | Sí | No (tienen datos personales) | No | No |
+| P23 Asistente de la clienta | No (usan P12) | No | No | Sí, solo con sus pedidos y sin cantidades | No |
 
 ## 4. Estados de cada pantalla con datos
 Cada pantalla de lista o formulario tiene 4 estados:

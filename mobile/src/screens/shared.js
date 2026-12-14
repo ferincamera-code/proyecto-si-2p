@@ -1,8 +1,9 @@
-// Pieces used by more than one screen (badges of availability and order status, order lines).
-import { View } from 'react-native';
+// Pieces used by more than one screen (badges of availability and order status, order lines, contact).
+import { Linking, View } from 'react-native';
 import { AVAILABILITY_LABELS, DELIVERY_LABELS, ORDER_STATUS_LABELS } from '../core/catalog.js';
+import { CONTACT_URL } from '../core/customerAssistant.js';
 import { money } from '../core/format.js';
-import { Badge, Card, List, ListItem, Row, TotalRow, Txt } from '../ui/components.js';
+import { Badge, Btn, Card, List, ListItem, Row, TotalRow, Txt } from '../ui/components.js';
 
 const AVAILABILITY_KIND = { available: 'ok', last_units: 'warn', sold_out: 'danger' };
 export function AvailabilityBadge({ state, soldOutLabel = 'Agotada' }) {
@@ -36,6 +37,22 @@ export function OrderItems({ order }) {
           {order.shippingAddress ? `: ${order.shippingAddress}` : ''}
         </Txt>
       </Card>
+    </View>
+  );
+}
+
+/** H4: opens the business's Instagram for shipping, exchanges or problems. */
+export function ContactButton({ hint = true, testID = 'contact-marielisa' }) {
+  return (
+    <View style={{ marginVertical: 8 }}>
+      {hint ? <Txt muted small style={{ marginBottom: 4 }}>¿Dudas sobre envíos, cambios o algún problema?</Txt> : null}
+      <Btn
+        title="Contactar a Marielisa"
+        variant="secondary"
+        onPress={() => Linking.openURL(CONTACT_URL).catch(() => {})}
+        accessibilityLabel="Contactar a Marielisa por Instagram"
+        testID={testID}
+      />
     </View>
   );
 }

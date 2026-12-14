@@ -1,7 +1,7 @@
 # Arquitectura — Marielisa App (MVP con compras de clientas)
 
 **Etapa 3 · Arquitectura y diseño** · Equipo: Valeska Montecé y Fernanda Inca · 05/12/2026
-**Base:** `caso-negocio.md` y `historias-usuario.md` (15 historias Must). **Actualizada el 06/12/2026** a la Ruta B (Expo SDK 54 y Expo Go, sección 1). **Actualizada el 05/12/2026 a las 12:15** por el cambio de alcance: las clientas compran desde la app (HU-02, 07, 08, 09, 16 y 18). Los cambios se marcan con *(nuevo)*.
+**Base:** `caso-negocio.md` y `historias-usuario.md` (15 historias Must y HU-21 en la versión 2.1.0). **Actualizada el 13/12/2026** para la versión 2.1.0 (asistente de la clienta, sección 6). **Actualizada el 06/12/2026** a la Ruta B (Expo SDK 54 y Expo Go, sección 1). **Actualizada el 05/12/2026 a las 12:15** por el cambio de alcance: las clientas compran desde la app (HU-02, 07, 08, 09, 16 y 18). Los cambios se marcan con *(nuevo)*.
 
 ## 1. Ruta y stack
 
@@ -212,8 +212,9 @@ Estos datos están en su propia tabla para que la encargada de inventario pueda 
 | key | value | Uso |
 |---|---|---|
 | low_stock_threshold | 3 | Límite de stock bajo (HU-12), `SUPUESTO` |
-| ai_daily_limit | 30 | Consultas diarias al asistente por persona (HU-14) |
-| privacy_version | 1.0 | Versión vigente de la política (HU-15) |
+| ai_daily_limit | 30 | Consultas diarias al asistente por persona del personal (HU-14) |
+| customer_ai_daily_limit | 10 | Preguntas diarias al asistente por clienta (HU-21), `SUPUESTO` *(versión 2.1.0)* |
+| privacy_version | 1.1 | Versión vigente de la política (HU-15); 1.1 desde la versión 2.1.0 |
 | duplicate_window_minutes | 10 | Ventana para detectar duplicados (HU-10) |
 | shipping_fee | 5.00 | Tarifa de envío (HU-08 C7), `SUPUESTO` *(nuevo)* |
 | order_payment_hours | 48 | Plazo para subir el comprobante (HU-08 C5), `SUPUESTO` *(nuevo)* |
@@ -224,7 +225,7 @@ Estos datos están en su propia tabla para que la encargada de inventario pueda 
 |---|---|---|---|---|
 | user_id | uuid → profiles | Sí | PK compuesta (user_id, day) | No |
 | day | date | Sí | | No |
-| count | integer | Sí | Consultas hechas ese día | No |
+| count | integer | Sí | Consultas hechas ese día (personal o clienta; desde 2.1.0 también clientas) | No |
 
 ### customer_profiles *(nuevo)*: datos de la clienta (HU-02)
 | Campo | Tipo | Obligatorio | Descripción | Dato personal |
@@ -313,7 +314,14 @@ Para las clientas y los visitantes, `products` y `product_variants` siguen cerra
 4. Si la IA responde, la app muestra la respuesta con la etiqueta **"Generado por IA"**. Si hay error, se supera el tiempo o se alcanza el límite, `insights.js` responde por reglas las preguntas frecuentes y avisa "respuesta calculada sin IA".
 5. **Costo estimado:** unas 3.000 palabras de contexto por consulta. El nivel gratuito de Gemini cubre el uso del MVP (15 personas × 30 consultas como máximo). Se confirmará en la Etapa 4, con un tope de gasto de $10 al mes.
 
-**Por qué el contexto se arma en la app:** el equipo no usa terminal, así que la Edge Function debe ser un solo archivo editable desde el panel. Las funciones de cálculo quedan en `src/core/`, donde se prueban con `node --test`. Si alguien manipula el contexto, solo afecta su propia respuesta: no da acceso a otros datos, porque las RLS no cambian.
+**Asistente de la clienta (HU-21, versión 2.1.0): la misma Edge Function, con el modo decidido en el servidor**
+1. La app de la clienta envía solo `{ question }` con su sesión.
+2. `consume_ai_quota()` revisa el perfil de quien llama y devuelve `mode`: `staff` (límite `ai_daily_limit`) o `customer` (límite `customer_ai_daily_limit`). Cualquier otra cuenta recibe 403. El "modo" o el contexto que mande el teléfono se ignoran.
+3. En modo `customer`, la función pide a la base `customer_assistant_context()`, que arma el contexto con `auth.uid()`: el catálogo público con "Disponible" o "Agotada" por talla y color (nunca cantidades; "Últimas unidades" se muestra como "Disponible"), las reglas de compra (transferencia, comprobante, plazo, envío y retiro) y **los pedidos de esa clienta** (número, fecha, estado, entrega, prendas y total). No incluye ventas, stock exacto, datos de otras clientas ni su nombre, cédula, correo, celular o dirección.
+4. Gemini recibe otra instrucción: responder solo con ese contexto y, si no está, empezar con "No tengo esa información". La función devuelve `unknown: true` y la app muestra **Contactar a Marielisa** (Instagram).
+5. Si la IA falla, tarda o la app está en demostración, `src/core/customerAssistant.js` responde por reglas con el mismo tipo de contexto, armado en el teléfono con lo que la clienta ya ve (catálogo, datos de la tienda y sus pedidos). Ese contexto nunca se envía.
+
+**Por qué el contexto del personal se arma en la app:** el equipo no usa terminal, así que la Edge Function debe ser un solo archivo editable desde el panel. Las funciones de cálculo quedan en `src/core/`, donde se prueban con `node --test`. Si alguien manipula el contexto, solo afecta su propia respuesta: no da acceso a otros datos, porque las RLS no cambian.
 
 ## 7. Diagrama de componentes
 

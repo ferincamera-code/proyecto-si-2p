@@ -132,6 +132,24 @@ El profesor pide que la app se pruebe con **Expo Go**. Se pasa de la Ruta A0 (PW
 | D72 | La cuenta de desarrollador es la de **expo.dev** (`ferincamera`), no la de Google Play. | Indicación del profesor: la app se prueba con Expo Go; Google Play ($25) queda fuera del MVP. |
 | D73 | El recorrido automático fuerza el modo demostración aunque `config.js` apunte a Supabase. | El recorrido no tiene red ni backend; así Actions sigue en verde con la app conectada. |
 
+## 9c. Versión 2.1.0: hallazgos de la prueba cerrada (13/12/2026)
+
+Hallazgos de `prueba-cerrada-expo-go.md`. H1 (cuentas de Expo) y H5 (pocos productos) no son de código.
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D74 | **H3 no se corrige en código:** se siguen aceptando cuentas con correos que no se verifican ("Confirm email" desactivado, D35). | Para confirmar un correo, Supabase tiene que enviar un mensaje. En el plan gratuito, sin un SMTP propio, los correos de Supabase están muy limitados y las plantillas no se pueden editar (D71, Error 17), así que activar la confirmación dejaría a clientas reales sin poder entrar. Se mitiga así: toda cuenta nueva nace como clienta (no ve nada del personal), un pedido necesita celular válido y comprobante de pago, y la vendedora verifica cada pago. Cuando el negocio tenga un SMTP propio (por ejemplo, el correo de su dominio), se activa **Confirm email** en Supabase sin cambiar la app: ya muestra "Te enviamos un correo para confirmar tu cuenta". |
+| D75 | **HU-21:** la misma Edge Function `assistant` atiende a clientas y personal. El modo lo decide la base de datos con la sesión de quien llama: `consume_ai_quota()` devuelve `mode` = `staff` o `customer` según su perfil. El teléfono de la clienta solo envía la pregunta; si manda un contexto o un "modo", la función los ignora. | Una clienta no puede pedir el modo del personal ni ver stock o ventas aunque modifique la app. Una sola función, un solo secreto de Gemini y un solo contador. |
+| D76 | El contexto de la clienta lo arma el servidor (`customer_assistant_context()`, SQL): catálogo con "Disponible"/"Agotada" por talla y color, reglas de compra y sus pedidos (número, estado, prendas y total). La app arma el mismo contexto (`core/customerAssistant.js`) solo para responder por reglas en demostración, sin conexión o si falla la IA, y nunca lo envía. | Mismo patrón de contexto precalculado del asistente del personal (Gemini solo redacta), pero con la seguridad en el servidor: la consulta usa `auth.uid()` y solo lee los pedidos de esa clienta. |
+| D77 | En el contexto de la clienta, "Últimas unidades" se muestra como "Disponible". | "Últimas unidades" insinúa cuántas quedan (3 o menos); el requisito es dar solo "Disponible" o "Agotada". El catálogo de la app sigue mostrando "Últimas unidades" (HU-07). |
+| D78 | Límite de **10 preguntas al día por clienta** (`SUPUESTO`, ajuste `customer_ai_daily_limit`), contado en la misma tabla `ai_usage`. El personal mantiene sus 30. | Controla el costo de Gemini con muchas clientas; el valor se cambia en la tabla `settings` sin tocar la app. |
+| D79 | Si la respuesta no está en los datos, Gemini debe empezar con "No tengo esa información"; la función marca `unknown` y la app muestra "Contactar a Marielisa". Las respuestas por reglas hacen lo mismo. | Requisito de HU-21 C5: nunca inventar (horarios, cambios, tiempos de entrega). |
+| D80 | **H4:** "Contactar a Marielisa" abre https://instagram.com/marielisa.ec (constante `CONTACT_URL`) en Mi cuenta, en el pedido de la clienta y en su asistente. | Es el canal que el negocio ya atiende. Si después prefieren WhatsApp, se cambia solo la constante. |
+| D81 | **H2:** en Ingresar, 5 contraseñas incorrectas seguidas bloquean el botón 60 s ("Demasiados intentos. Espera 1 minuto."). El contador se guarda en el teléfono, sigue al cerrar la app y vuelve a 0 al entrar bien. Solo cuentan las contraseñas incorrectas (no los errores de conexión). | Lo pidió la tester. Es una barrera visible en la app, no la protección principal: quien reinstale la app la reinicia. La protección del servidor son los límites de intentos de Supabase Auth (revisar en **Authentication → Rate Limits**). |
+| D82 | **H6:** en la cabecera del Catálogo, el logo "M" junto al título y, a la derecha, el ícono del carrito con el número de prendas (lleva al Carrito). El título pasa de "Marielisa · Catálogo" a "Catálogo" para que quepa con el logo, "Ingresar" y el carrito. La pestaña Carrito se queda. El personal no ve el ícono (no compra). | Lo pidió la tester. |
+| D83 | La política de privacidad pasa a la **versión 1.1** (explica qué recibe Gemini del asistente de la clienta). Al subir la versión, el personal y las clientas la vuelven a aceptar al entrar (HU-15 C2). | Las clientas que aceptaron la 1.0 no conocían este uso de sus pedidos. |
+| D84 | Para un proyecto de Supabase que ya existe, los cambios de la base van en `supabase/actualizacion-2.1.0.sql` (se puede ejecutar dos veces sin error); `schema.sql` ya los incluye para proyectos nuevos. | El equipo no puede volver a ejecutar `schema.sql` sobre su base con datos. |
+
 ## 10. Pendientes que debe completar el equipo
 
 - `web/privacidad.html` **y** `mobile/src/content/privacyPolicy.js`: número de WhatsApp y correo del negocio, y los plazos marcados como **[por confirmar]** (la prueba "política" avisa si quedan distintos).
@@ -142,4 +160,5 @@ El profesor pide que la app se pruebe con **Expo Go**. Se pasa de la Ruta A0 (PW
 - Confirmar el color de marca y, si existe, reemplazar los íconos de `mobile/assets/` por el logo real.
 - Confirmar el nombre del modelo de Gemini en Google AI Studio (D25).
 - Probar la app con Expo Go en un **Android** (el iPhone se probó el 06–07/12/2026) y los casos pendientes de `plan-pruebas.md`, sección 4.
-- Configurar un SMTP propio si se quiere recuperar la contraseña por correo (D71).
+- Configurar un SMTP propio si se quiere recuperar la contraseña por correo (D71) y confirmar los correos nuevos (D74).
+- Versión 2.1.0: ejecutar `supabase/actualizacion-2.1.0.sql` y desplegar la Edge Function `assistant` nueva (`configuracion-nube.md`, sección 10); confirmar el límite de 10 preguntas al día de las clientas (D78).

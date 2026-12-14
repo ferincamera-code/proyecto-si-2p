@@ -1,8 +1,10 @@
-// P1 · Inicio de sesión (HU-01, HU-15: link to the privacy policy).
-import { useState } from 'react';
+// P1 · Inicio de sesión (HU-01, HU-15: link to the privacy policy; H2: lock after 5 wrong passwords).
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ROLE_LABELS } from '../core/catalog.js';
+import { LOGIN_LOCK_MESSAGE, lockRemaining, readGuard, registerFailure, registerSuccess } from '../core/loginGuard.js';
 import { DEMO_PASSWORD, DEMO_USERS } from '../services/seed.js';
+import { storage } from '../services/storage.js';
 import { AlertBox, Btn, Chip, Chips, Field, LinkText, Page, Txt } from '../ui/components.js';
 import { colors } from '../ui/theme.js';
 
@@ -11,10 +13,24 @@ export default function LoginScreen({ ctx }) {
   const demo = api.mode === 'demo';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [lockedMs, setLockedMs] = useState(() => lockRemaining(readGuard(storage)));
+  const [error, setError] = useState(() => (lockedMs > 0 ? LOGIN_LOCK_MESSAGE : ''));
   const [busy, setBusy] = useState(false);
+  const locked = lockedMs > 0;
+
+  // While locked, check every second; when the minute is over, the button works again.
+  useEffect(() => {
+    if (!locked) return undefined;
+    const timer = setInterval(() => {
+      const left = lockRemaining(readGuard(storage));
+      setLockedMs(left);
+      if (!left) setError('');
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [locked]);
 
   async function submit() {
+    if (lockRemaining(readGuard(storage)) > 0) return;
     setError('');
     if (!email.trim() || !password) {
       setError('Escribe tu correo y tu contraseña');
@@ -23,10 +39,14 @@ export default function LoginScreen({ ctx }) {
     setBusy(true);
     try {
       await api.login(email.trim(), password);
+      registerSuccess(storage);
       await ctx.onLogin();
     } catch (e) {
-      setError(e.message);
       setBusy(false);
+      if (e.code !== 'auth') return setError(e.message); // offline or other errors do not count
+      const left = lockRemaining(registerFailure(storage));
+      setLockedMs(left);
+      setError(left ? LOGIN_LOCK_MESSAGE : e.message);
     }
   }
 
@@ -61,7 +81,7 @@ export default function LoginScreen({ ctx }) {
         testID="login-password"
       />
       {error ? <AlertBox kind="error" testID="login-error">{error}</AlertBox> : null}
-      <Btn title={busy ? 'Ingresando…' : 'Ingresar'} onPress={submit} busy={busy} testID="login-submit" />
+      <Btn title={busy ? 'Ingresando…' : 'Ingresar'} onPress={submit} busy={busy} disabled={locked} testID="login-submit" />
       <LinkText title="¿Olvidaste tu contraseña?" onPress={() => ctx.go('recuperar')} testID="go-recover" />
       <Btn title="Crear cuenta de clienta" variant="secondary" onPress={() => ctx.go('registro')} testID="go-register" />
       <LinkText title="Ver el catálogo sin iniciar sesión" onPress={() => ctx.go('catalogo', null, { reset: true })} />

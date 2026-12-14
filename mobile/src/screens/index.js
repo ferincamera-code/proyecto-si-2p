@@ -3,6 +3,7 @@ import AccountScreen from './AccountScreen.js';
 import AlertsScreen from './AlertsScreen.js';
 import AssistantScreen from './AssistantScreen.js';
 import CartScreen from './CartScreen.js';
+import CustomerAssistantScreen from './CustomerAssistantScreen.js';
 import HomeScreen from './HomeScreen.js';
 import InventoryScreen from './InventoryScreen.js';
 import LoginScreen from './LoginScreen.js';
@@ -49,6 +50,7 @@ export const SCREENS = {
   cuenta: AccountScreen, // P20
   pedidos: OrdersScreen, // P21
   'gestion-pedido': OrderDetailScreen, // P22
+  'asistente-clienta': CustomerAssistantScreen, // P23 (HU-21)
   'sin-acceso': NoAccessScreen,
   'cambiar-contrasena': PasswordScreen,
 };

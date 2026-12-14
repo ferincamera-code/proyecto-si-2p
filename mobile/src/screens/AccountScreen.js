@@ -1,9 +1,10 @@
-// P20 · Mi cuenta (HU-15, HU-16): my data, the policy, logout and deleting the account.
+// P20 · Mi cuenta (HU-15, HU-16): my data, the policy, contact (H4), logout and deleting the account.
 import { useState } from 'react';
 import { clearCart } from '../services/cartStore.js';
 import { sessionStore } from '../services/storage.js';
 import { AlertBox, Btn, Card, ErrorBox, Field, List, ListItem, Loading, Page, Row, Txt } from '../ui/components.js';
 import { useLoad, useMounted } from '../ui/useLoad.js';
+import { ContactButton } from './shared.js';
 
 export default function AccountScreen({ ctx }) {
   const { api, state } = ctx;
@@ -53,6 +54,7 @@ export default function AccountScreen({ ctx }) {
         <ListItem onPress={() => ctx.go('politica')} testID="account-policy"><Txt>Política de privacidad</Txt></ListItem>
         <ListItem onPress={() => ctx.go('cambiar-contrasena')}><Txt>Cambiar contraseña</Txt></ListItem>
       </List>
+      <ContactButton />
       <Btn title="Cerrar sesión" variant="secondary" onPress={ctx.logout} testID="logout" />
       <Card style={{ marginTop: 24 }}>
         <Txt bold style={{ fontSize: 17 }}>Eliminar mi cuenta</Txt>

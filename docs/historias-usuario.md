@@ -40,6 +40,7 @@ El **personal** está formado por la administradora, las vendedoras y la encarga
 | HU-18 | Seguir el estado de mis pedidos | Clienta | **Must** | S |
 | HU-19 | Ver lo más vendido y las ventas por canal | Administradora | Should | M |
 | HU-20 | Exportar las ventas a Excel | Administradora | Could | S |
+| HU-21 | Preguntar al asistente de la clienta *(versión 2.1.0)* | Clienta | **Must (2.1.0)** | L |
 
 **MVP = 15 historias Must (HU-01, 02, 04, 05, 06, 07, 08, 09, 10, 11, 12, 14, 15, 16 y 18): 14 días-persona.**
 Cálculo: las 9 historias del primer MVP suman 7,5 días-persona (3 M = 3: HU-01, HU-04 y HU-06; 5 S = 2,5: HU-05, HU-10, HU-11, HU-12 y HU-15; 1 L = 2: HU-14) y las 6 nuevas suman 6,5 (HU-02 M = 1, HU-07 M = 1, HU-08 L = 2, HU-09 M = 1, HU-16 M = 1, HU-18 S = 0,5). Total: 7,5 + 6,5 = **14 días-persona**, unos 7 días entre las dos integrantes si programaran a mano. Como el agente escribe el código y el equipo revisa y prueba, el equipo asume el plazo (ver "Cambio de alcance" más abajo).
@@ -47,6 +48,13 @@ Cálculo: las 9 historias del primer MVP suman 7,5 días-persona (3 M = 3: HU-01
 Quedan como Should, en este orden: HU-17 (corregir mis datos), HU-13 (recomendaciones), HU-03 (gestionar personal) y HU-19; HU-20 es Could.
 
 **La app la usan el personal y las clientas.** Las clientas ven el catálogo con fotos, se registran, piden, suben el comprobante de transferencia y siguen su pedido. Las vendedoras siguen registrando en HU-06 las ventas de la tienda y de las redes, y verifican los pagos de la app en HU-09. Los perfiles del personal se asignan en el panel de Supabase hasta que se construya HU-03.
+
+### Versión 2.1.0: asistente de la clienta (13/12/2026)
+En la prueba cerrada con Expo Go, un tester pidió el asistente también para las clientas (hallazgo H7 de `prueba-cerrada-expo-go.md`). El equipo decidió construirlo en la versión 2.1.0 (Avance 3), así que se agrega **HU-21** como **Must de esa versión**. El MVP del Avance 2 sigue siendo de 15 historias.
+
+**Estimación:** HU-21 es L = 2 días-persona: base de datos y Edge Function (1), pantalla y respuestas por reglas del modo demostración (0,5) y pruebas (0,5). La versión 2.1.0 también incluye tres ajustes pequeños de la prueba cerrada, que no son historias nuevas sino mejoras de historias existentes: el botón "Contactar a Marielisa" (H4, S = 0,5), el bloqueo tras 5 contraseñas incorrectas (H2, en HU-01, S = 0,5) y el carrito y el logo en la cabecera del catálogo (H6, en HU-07, S = 0,5). **Total de la versión 2.1.0: 2 + 1,5 = 3,5 días-persona.** Como el agente escribe el código, el trabajo del equipo es revisar, configurar Supabase y probar con Expo Go.
+
+**Por qué Must para 2.1.0:** la clienta hoy pregunta por chat qué tallas hay, cómo pagar o cómo va su pedido; responderle en la app sin esperar al personal apoya la métrica principal (+20 % de ventas digitales). No toca las ventas ni el inventario.
 
 ### Cambio de ruta tecnológica (06/12/2026)
 El profesor pide que la app se pruebe con **Expo Go**, así que pasa de PWA (Ruta A0) a React Native con Expo SDK 54 (Ruta B). Las historias, sus criterios y las prioridades no cambian; solo se ajustó la redacción de HU-01 C2 y C4 (no hay barra de direcciones y la recuperación usa un código). Ver `decisiones.md` (D54–D66).
@@ -252,6 +260,24 @@ La primera versión tenía 16 historias Must, que suman 15 días y no caben en e
 5. **Dado** que no tengo un perfil del personal, **cuando** intento abrir el asistente, **entonces** no tengo acceso. Además, el asistente nunca recibe nombres, cédulas ni celulares de clientas.
 6. **Dado** que hice 30 consultas hoy, **cuando** envío otra, **entonces** veo "Llegaste al límite de consultas de hoy".
 
+### HU-21 · Preguntar al asistente de la clienta *(función inteligente, versión 2.1.0)*
+**Como** clienta con cuenta, **quiero** preguntar en lenguaje natural por las prendas, cómo comprar y cómo van mis pedidos **para** resolver mis dudas sin esperar respuesta por chat.
+
+**Prioridad:** Must (versión 2.1.0)   **Estimación:** L
+**Pantallas:** P23 Asistente de la clienta (pestaña "Asistente" de la barra de la clienta)
+**INVEST:** independiente de HU-14 (otro perfil, otro contexto); negociable en el límite diario y en las preguntas sugeridas; valiosa para la clienta y para la métrica de ventas digitales; estimable (L); pequeña para una versión; verificable con los criterios de abajo.
+
+**Criterios de aceptación**
+1. **Dado** que el Date Night Dress está agotado en talla M y disponible en S, **cuando** pregunto "¿Hay Date Night Dress en talla M?", **entonces** la respuesta dice que en M está agotada y que hay S, **sin decir cuántas unidades quedan**, y lleva la etiqueta "Generado por IA".
+2. **Dado** que busco ropa, **cuando** pido "¿Qué me recomiendas en talla S?", **entonces** el asistente recomienda solo prendas del catálogo que estén disponibles en S, con su precio.
+3. **Dado** que quiero comprar, **cuando** pregunto "¿Cómo pago?" o "¿Puedo retirar en tienda?", **entonces** responde con las reglas de la app: transferencia, subir la foto del comprobante en el pedido, plazo de 48 horas, envío con tarifa fija o retiro en tienda sin costo.
+4. **Dado** que tengo el pedido #0015 en "Pago por verificar", **cuando** pregunto "¿Cómo va mi pedido?", **entonces** responde con el número, el estado, las prendas y el total de **mis** pedidos, nunca de otra clienta.
+5. **Dado** que pregunto algo que no está en los datos (por ejemplo, el horario de la tienda), **cuando** envío la pregunta, **entonces** responde "No tengo esa información" y muestra el botón "Contactar a Marielisa", que abre el Instagram del negocio. No inventa.
+6. **Dado** que no inicié sesión o que soy del personal, **cuando** abro la app, **entonces** no veo la pestaña "Asistente" de la clienta. **Dado** que soy clienta, **cuando** mi teléfono pide el modo del personal o envía datos de stock, **entonces** el servidor decide el modo con mi sesión y responde solo como asistente de la clienta, con su propio contexto.
+7. **Dado** que hice 10 preguntas hoy (límite `SUPUESTO`), **cuando** envío otra, **entonces** veo "Llegaste al límite de consultas de hoy".
+8. **Dado** que la IA falla, tarda más de 15 segundos o la app está en modo demostración, **cuando** pregunto, **entonces** recibo una respuesta calculada por reglas con la etiqueta "Respuesta calculada sin IA".
+9. **Dado** que el asistente usa Gemini, **cuando** se arma el contexto, **entonces** solo contiene el catálogo público con "Disponible" o "Agotada" por talla y color, las reglas de compra y mis pedidos (número, estado, prendas y total); nunca cantidades exactas de stock, ventas del negocio ni datos de otras clientas, y tampoco mi nombre, cédula, correo, celular ni dirección.
+
 ### HU-15 · Consultar la política de privacidad y proteger los datos
 **Como** persona cuyos datos guarda la app (trabajadora o clienta), **quiero** saber qué datos se guardan y que solo los vea quien los necesita **para** confiar en la app.
 
@@ -325,7 +351,7 @@ Desde el 05/12/2026 (15:31) la métrica principal del caso es la de ventas; las 
 
 | Métrica | Historias Must (MVP) | Historias Should que también aportan |
 |---|---|---|
-| **+20 % de ventas digitales (principal)** | HU-07 (catálogo con fotos y disponibilidad), HU-08 (pedido sin esperar respuesta por chat) y HU-09 C1 (el pago confirmado cuenta como venta del canal "App") | HU-19 (reporte por canal para medirlo) |
+| **+20 % de ventas digitales (principal)** | HU-07 (catálogo con fotos y disponibilidad), HU-08 (pedido sin esperar respuesta por chat), HU-09 C1 (el pago confirmado cuenta como venta del canal "App") y HU-21 C1–C3 (la clienta resuelve sus dudas de talla, pago y entrega sin escribir por chat) | HU-19 (reporte por canal para medirlo) |
 | −90 % de errores de inventario (secundaria) | HU-04 (variantes), HU-05 (ingresos y ajustes con motivo), HU-06 (descuento automático y bloqueo sin stock), HU-08 C1 y C5 y HU-09 C4 (los pedidos reservan stock y lo devuelven al cancelarse) | — |
 | −50 % de tiempo por venta | HU-06 (registro en pocos toques) | — |
 | 100 % de las ventas en un solo sistema | HU-06 (los cinco canales en un mismo registro) y HU-09 C1 (los pedidos pagados entran como ventas del canal "App") | HU-19 (reporte por canal para medirlo) |

@@ -67,7 +67,7 @@ test('Cuenta desactivada → pantalla sin acceso', () => {
 
 test('Barra inferior por perfil y botón ← de cada pantalla', () => {
   assert.deepEqual(tabsFor(admin).map((t) => t[0]), ['inicio', 'ventas', 'inventario', 'asistente', 'mas']);
-  assert.deepEqual(tabsFor(customer).map((t) => t[0]), ['catalogo', 'carrito', 'mis-pedidos', 'cuenta']);
+  assert.deepEqual(tabsFor(customer).map((t) => t[0]), ['catalogo', 'carrito', 'asistente-clienta', 'mis-pedidos', 'cuenta']);
   assert.deepEqual(tabsFor(null).map((t) => t[0]), ['catalogo', 'carrito', 'login']);
   assert.equal(showsTabs('login', null, settings), false);
   assert.deepEqual(parsePath('prenda/3'), { name: 'prenda', param: '3' });
@@ -82,4 +82,15 @@ test('Cada pantalla del mapa tiene su componente (src/screens/index.js)', () => 
     const key = /^[a-z]+$/.test(name) ? `${name}:` : `'${name}':`;
     assert.ok(index.includes(key), `falta la pantalla ${name}`);
   }
+});
+
+test('HU-21 C6: la pestaña "Asistente" de la clienta es solo para clientas con cuenta', () => {
+  assert.ok(!tabsFor(null).some((t) => t[0] === 'asistente-clienta'), 'sin sesión no aparece');
+  assert.ok(!tabsFor(admin).some((t) => t[0] === 'asistente-clienta'), 'el personal no la tiene');
+  const visitor = resolveRoute({ name: 'asistente-clienta' }, null, settings);
+  assert.equal(visitor.name, 'login');
+  assert.deepEqual(visitor.rememberReturn, { name: 'asistente-clienta', param: null });
+  assert.equal(resolveRoute({ name: 'asistente-clienta' }, customer, settings).name, 'asistente-clienta');
+  for (const staff of [admin, seller, inventory]) assert.notEqual(resolveRoute({ name: 'asistente-clienta' }, staff, settings).name, 'asistente-clienta');
+  assert.equal(resolveRoute({ name: 'asistente' }, customer, settings).name, 'catalogo', 'la clienta no abre el asistente del personal');
 });

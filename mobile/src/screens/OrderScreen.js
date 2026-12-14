@@ -5,7 +5,7 @@ import { orderNumber, validateProofFile } from '../core/orders.js';
 import { AlertBox, Btn, Card, ErrorBox, Loading, Page, Row, SectionTitle, Txt } from '../ui/components.js';
 import { pickImage } from '../ui/pickImage.js';
 import { useLoad, useMounted } from '../ui/useLoad.js';
-import { OrderItems, StatusBadge } from './shared.js';
+import { ContactButton, OrderItems, StatusBadge } from './shared.js';
 
 const STATUS_HELP = {
   payment_review: 'Recibimos tu comprobante. Te avisaremos aquí cuando se confirme el pago.',
@@ -111,6 +111,7 @@ export default function OrderScreen({ ctx }) {
       {msg ? <AlertBox kind={msg.kind} testID="order-msg">{msg.text}</AlertBox> : null}
       <SectionTitle>Prendas</SectionTitle>
       <OrderItems order={order} />
+      <ContactButton />
     </Page>
   );
 }

@@ -1,9 +1,48 @@
 # Plan y resultados de pruebas — Marielisa App (MVP, fase 1)
 
-**Etapa 5 · Pruebas y seguridad** · Equipo: Valeska Montecé y Fernanda Inca · 05/12/2026, **actualizado el 06/12/2026 para la app Expo (Ruta B)**.
+**Etapa 5 · Pruebas y seguridad** · Equipo: Valeska Montecé y Fernanda Inca · 05/12/2026, **actualizado el 06/12/2026 para la app Expo (Ruta B)** y el 13/12/2026 para la **versión 2.1.0** (sección 0).
 **Catálogo de prueba:** las 16 prendas reales de Marielisa con sus fotos (precios, tallas y stock de ejemplo).
 
 **Alcance:** las 15 historias Must (HU-01, 02, 04, 05, 06, 07, 08, 09, 10, 11, 12, 14, 15, 16 y 18) en la app React Native con Expo SDK 54, en modo demostración, y el backend de Supabase probado en local. Todos los datos de prueba son ficticios.
+
+## 0. Versión 2.1.0: hallazgos de la prueba cerrada (13/12/2026)
+
+Cambios: asistente de la clienta (HU-21, H7), "Contactar a Marielisa" (H4), bloqueo tras 5 contraseñas incorrectas (H2), logo y carrito en la cabecera del Catálogo (H6) y política 1.1. El resto de la app no cambió; todas las pruebas anteriores se volvieron a ejecutar.
+
+| Tipo de prueba | Archivo | Resultado (13/12/2026) |
+|---|---|---|
+| `node --test` | `tests/*.test.js` | **108 de 108 pasan** (91 anteriores + 17 nuevas: 9 en `customer-assistant.test.js`, 5 de la Edge Function, 2 del servicio de Supabase y 1 de navegación; se actualizaron la barra de la clienta y la política) |
+| SQL con RLS | `supabase/pruebas.sql` | **104 de 104 pasan** (T06 cambia: la clienta obtiene solo el modo de clienta; nuevas T93–T100) |
+| `actualizacion-2.1.0.sql` sobre la base anterior | `schema.sql` del Avance 2 + el script dos veces | Sin errores; queda la versión 1.1, el límite 10 y la función sin permiso para visitantes |
+| Concurrencia | `supabase/prueba_concurrencia.sh` | **Pasa** |
+| Recorrido por perfil (390×844) | `tests-e2e/expo-web/recorrido.py` | **119 de 119 comprobaciones pasan** (18 nuevas); consola sin errores |
+| Secretos | `mobile/`, `supabase/`, `web/` | **Sin hallazgos** |
+
+| Historia o hallazgo | Criterio | Pruebas |
+|---|---|---|
+| HU-21 | C1 Agotada en M, sugiere otra talla, sin cantidades, "Generado por IA" | U (reglas y contexto), U (función: etiqueta y modo), S T95, E |
+| | C2 Recomienda solo prendas disponibles en la talla pedida | U |
+| | C3 Cómo pagar, envío y retiro con las reglas de la app | U |
+| | C4 Responde con **sus** pedidos (número, estado, prendas y total) | U, S T96–T97, E |
+| | C5 "No tengo esa información" + "Contactar a Marielisa" | U (reglas y función: `unknown`), E (abre Instagram) |
+| | C6 Pestaña solo para clientas; una clienta no obtiene el modo del personal aunque lo pida | U (`routes.test.js`; función: ignora `mode` y el contexto del teléfono; servicio: solo envía la pregunta; demostración: la clienta no usa el asistente del personal), S T06, T98–T100, E |
+| | C7 10 preguntas al día por clienta | U (demostración y función: 429 sin llamar a Gemini), S T93, E (contador) |
+| | C8 IA caída, más de 15 s o demostración → reglas | U, E |
+| | C9 Contexto sin cantidades exactas, ventas ni datos de otras clientas o personales | **U "el contexto de la clienta no tiene cantidades exactas de stock" y "solo lleva los pedidos de la clienta que pregunta"**, S T94–T96 |
+| H2 | 5 contraseñas incorrectas → "Demasiados intentos. Espera 1 minuto.", 60 s; sigue al cerrar la app; se reinicia al entrar bien | U, E |
+| H4 | "Contactar a Marielisa" abre https://instagram.com/marielisa.ec en Mi cuenta, en el pedido y en el asistente | U (URL), E |
+| H6 | Logo "M" y carrito con el número de prendas en la cabecera del Catálogo; lleva al Carrito; la pestaña sigue | E |
+| HU-15 | La política 1.1 explica qué recibe Gemini del asistente de la clienta, igual en la web y en la app | U (prueba "política") |
+
+**Prueba manual con Expo Go (pendiente del equipo):**
+
+| ID | Hallazgo | Pasos | Resultado esperado | Obtenido | Estado |
+|---|---|---|---|---|---|
+| M26 | HU-21 | Como clienta con Supabase y Gemini: "¿Hay Date Night Dress en talla M?", "¿Qué me recomiendas en talla S?", "¿Cómo va mi pedido?" | Respuestas con "Generado por IA", sin cantidades de stock y solo con sus pedidos | | |
+| M27 | HU-21 C5 | "¿A qué hora abren?" | "No tengo esa información" y el botón "Contactar a Marielisa" abre Instagram | | |
+| M28 | HU-21 C6 | Entrar como vendedora | No aparece la pestaña de la clienta; el asistente del personal sigue igual | | |
+| M29 | H2 | Escribir 5 veces una contraseña incorrecta; cerrar y abrir la app; esperar 1 minuto | "Demasiados intentos. Espera 1 minuto."; sigue bloqueado al reabrir; al minuto se puede entrar | | |
+| M30 | H6 y H4 | Agregar una prenda y mirar la cabecera del Catálogo; abrir "Contactar a Marielisa" en Mi cuenta y en un pedido | Logo, carrito con el número y apertura de Instagram | | |
 
 ## 1. Resumen de resultados (06/12/2026)
 

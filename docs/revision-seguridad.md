@@ -36,3 +36,17 @@ Estados: **Cumple**, **No cumple**, **No aplica** o **Pendiente** (se completa a
 | Fotos desde el repositorio | `PHOTOS_URL` apunta a `raw.githubusercontent.com` del repositorio público; solo son fotos de prendas autorizadas por Marielisa, sin datos personales. |
 | Datos personales y Gemini | El contexto solo lleva cifras de stock y ventas, sin datos personales. |
 | Ley Orgánica de Protección de Datos Personales | Política pública, aceptación con versión y fecha, mínimo de datos y acceso por perfil. Datos de contacto y plazos completados el 06/12/2026 (1 año para el personal, 2 años para clientas). |
+
+## Versión 2.1.0 (13/12/2026)
+
+| Tema | Resultado |
+|---|---|
+| Claves secretas | **Cumple.** `revisar_secretos.py` en `mobile/`, `supabase/` y `web/`: sin hallazgos. La clave de Gemini sigue solo en los secretos de la Edge Function. |
+| Una clienta pide el modo del personal | **Cumple.** El modo lo decide `consume_ai_quota()` con la sesión y el perfil en la base; la función ignora el `mode` y el contexto que mande el teléfono (prueba de la Edge Function, T06 y T98–T100). |
+| Qué recibe Gemini del asistente de la clienta | **Cumple.** Solo el contexto que arma `customer_assistant_context()` con `auth.uid()`: catálogo con "Disponible"/"Agotada" (sin cantidades), reglas de compra y sus pedidos. Pruebas automáticas: sin cantidades exactas ni claves de stock, sin pedidos ni datos de otras clientas y sin su nombre, cédula, correo, celular o dirección (U y T94–T96). |
+| Costo y abuso de la IA | **Cumple.** 10 preguntas al día por clienta (`customer_ai_daily_limit`), preguntas de hasta 300 caracteres en la app y 500 en la función, respuesta limitada y espera máxima de 12 s. |
+| Respuestas inventadas | **Mitigado.** Instrucción de responder solo con el contexto y empezar con "No tengo esa información"; la app ofrece "Contactar a Marielisa". Las respuestas llevan "Generado por IA". Se revisa con M26–M27. |
+| Contraseñas por fuerza bruta (H2) | **Mitigado.** Bloqueo de 60 s tras 5 contraseñas incorrectas en el teléfono (se puede saltar reinstalando la app); la protección del servidor son los límites de intentos de Supabase Auth (**Authentication → Rate Limits**). |
+| Correos inventados (H3) | **Riesgo aceptado** (D74): sin SMTP propio no se confirman los correos. Toda cuenta nueva es clienta, no ve datos del personal y sus pedidos necesitan comprobante verificado. |
+| Enlace externo (H4) | El botón abre solo la dirección fija de Instagram del negocio; no envía datos de la clienta. |
+| Política de privacidad | **Cumple.** Versión 1.1 en la web y en la app (prueba "política"), con lo que recibe Gemini del asistente de la clienta; todas la vuelven a aceptar. |

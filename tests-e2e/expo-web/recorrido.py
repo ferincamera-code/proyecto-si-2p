@@ -420,6 +420,9 @@ async def run():
         grid = await text(page)
         check("HU-07 C4: no se muestran cantidades de stock, solo disponibilidad",
               re.search(r"\d+ (unidades|u\.)", grid) is None and ("Disponible" in grid or "Últimas" in grid))
+        check("H6: en la cabecera del Catálogo están el logo \"M\" y el ícono del carrito",
+              await page.locator(tid("header-logo")).is_visible() and await page.locator(tid("header-cart")).is_visible())
+        check("HU-21 C6: sin sesión no aparece la pestaña \"Asistente\" de la clienta", await page.locator(tid("tab-asistente-clienta")).count() == 0)
         await shot(page, "p15-catalogo")
         await tap(page, "cat-vestido")
         await tap(page, "size-M")
@@ -443,6 +446,15 @@ async def run():
         await tap(page, "add-to-cart")
         await page.wait_for_selector("text=Prenda agregada.")
         check("El contador del carrito aparece en la barra", "2 prendas" in (await page.locator(tid("tab-carrito")).get_attribute("aria-label")))
+        await page.click(tid("tab-catalogo"))
+        await wait_screen(page, "screen-shop")
+        check("H6: el ícono del carrito de la cabecera muestra el número de prendas",
+              (await page.inner_text(tid("header-cart-count"))).strip() == "2" and "2 prendas" in await page.locator(tid("header-cart")).get_attribute("aria-label"))
+        await shot(page, "p15-catalogo-con-carrito")
+        await tap(page, "header-cart")
+        await wait_screen(page, "screen-cart")
+        check("H6: el ícono de la cabecera lleva al Carrito y la pestaña Carrito sigue abajo",
+              await route(page) == "carrito" and await page.locator(tid("tab-carrito")).is_visible())
         await page.reload()  # cerrar y abrir la app
         await wait_screen(page, "screen-shop")
         await page.click(tid("tab-carrito"))
@@ -506,6 +518,10 @@ async def run():
               "Pendiente de pago" in body and "$101,00" in body and "Banco" in body
               and f"Pedido #{int(order_id):04d}" in await page.inner_text(tid("header-title")))
         await shot(page, "p18-pedido-y-pago")
+        await page.locator(tid("contact-marielisa")).scroll_into_view_if_needed()
+        await tap(page, "contact-marielisa")
+        check("H4: en el pedido, \"Contactar a Marielisa\" abre el Instagram del negocio",
+              (await page.evaluate("window.__opened.slice(-1)[0]")) == "https://instagram.com/marielisa.ec")
         await pick(page, uri="file:///nota.txt", mime="text/plain", name="nota.txt", size=4)
         await tap(page, "upload-proof")
         await wait_screen(page, "order-msg")
@@ -527,7 +543,36 @@ async def run():
         await shot(page, "p19-mis-pedidos")
         await page.click(tid("tab-cuenta"))
         await wait_screen(page, "screen-account")
+        check("H4: en Mi cuenta está \"Contactar a Marielisa\"", await page.locator(tid("contact-marielisa")).count() == 1)
         await shot(page, "p20-mi-cuenta")
+
+        # ---------- Asistente de la clienta (HU-21) ----------
+        await page.click(tid("tab-asistente-clienta"))
+        await wait_screen(page, "screen-customer-assistant")
+        check("HU-21 C7: el contador muestra 0/10 preguntas hoy", "0/10 hoy" in await text(page))
+        await page.fill(tid("customer-question"), "¿Hay Date Night Dress en talla M?")
+        await tap(page, "customer-ask")
+        await page.wait_for_selector(tid("customer-bot-answer"))
+        answer = await page.locator(tid("customer-bot-answer")).last.inner_text()
+        check("HU-21 C1: agotada en M, con la talla disponible y sin cantidades", "agotada en M" in answer and "talla S" in answer
+              and re.search(r"\b\d+ (unidades|u\.)|quedan \d", answer) is None, answer)
+        check("HU-21 C8: en demostración dice \"respuesta calculada sin IA\"", "respuesta calculada sin IA" in answer)
+        await page.get_by_role("button", name="¿Cómo va mi pedido?").click()
+        await page.wait_for_function("document.querySelectorAll('[data-testid=customer-bot-answer]').length >= 2")
+        answer = await page.locator(tid("customer-bot-answer")).last.inner_text()
+        check("HU-21 C4: responde con su pedido (número, estado y total)", f"#{int(order_id):04d}" in answer and "Pago por verificar" in answer and "$101,00" in answer, answer)
+        await page.fill(tid("customer-question"), "¿A qué hora abren?")
+        await tap(page, "customer-ask")
+        await page.wait_for_function("document.querySelectorAll('[data-testid=customer-bot-answer]').length >= 3")
+        answer = await page.locator(tid("customer-bot-answer")).last.inner_text()
+        check("HU-21 C5: si no sabe, dice \"No tengo esa información\" y muestra \"Contactar a Marielisa\"",
+              answer.startswith("No tengo esa información") and await page.locator(tid("contact-from-answer")).count() == 1)
+        await tap(page, "contact-from-answer")
+        check("HU-21 C5 y H4: el botón abre el Instagram de Marielisa", (await page.evaluate("window.__opened.slice(-1)[0]")) == "https://instagram.com/marielisa.ec")
+        check("HU-21 C7: el contador avanza con cada pregunta", "3/10 hoy" in await text(page))
+        await shot(page, "p23-asistente-clienta")
+        await page.click(tid("tab-cuenta"))
+        await wait_screen(page, "screen-account")
         await tap(page, "logout")
         await wait_screen(page, "screen-login")
 
@@ -661,6 +706,41 @@ async def run():
         went_back = await page.evaluate("window.__hardwareBack()")
         await page.wait_for_timeout(300)
         check("Android: el botón atrás vuelve a la pantalla anterior", went_back and await route(page) == "inventario")
+
+        check("HU-21 C6: el personal no tiene la pestaña del asistente de la clienta", await page.locator(tid("tab-asistente-clienta")).count() == 0)
+        await go(page, "asistente-clienta")
+        check("HU-21 C6: el personal no abre el asistente de la clienta", await route(page) != "asistente-clienta")
+
+        # ---------- H2: 5 contraseñas incorrectas → bloqueo de 60 s ----------
+        await page.click(tid("tab-mas"))
+        await tap(page, "logout")
+        await wait_screen(page, "screen-login")
+        for i in range(5):
+            await page.fill(tid("login-email"), "vendedora@demo.ec")
+            await page.fill(tid("login-password"), f"incorrecta{i}")
+            await tap(page, "login-submit")
+            await page.wait_for_function("document.querySelector('[data-testid=login-error]')")
+            await page.wait_for_timeout(250)
+        check("H2: a la 5.ª contraseña incorrecta, \"Demasiados intentos. Espera 1 minuto.\" y el botón bloqueado",
+              (await page.inner_text(tid("login-error"))).strip() == "Demasiados intentos. Espera 1 minuto."
+              and await page.locator(tid("login-submit")).get_attribute("aria-disabled") == "true")
+        await shot(page, "p01-demasiados-intentos")
+        await page.reload()
+        await wait_screen(page, "screen-shop")
+        await go(page, "login")
+        await wait_screen(page, "screen-login")
+        check("H2: el bloqueo sigue al cerrar y abrir la app", await page.locator(tid("login-submit")).get_attribute("aria-disabled") == "true")
+        # Simulate that the minute has passed (the counter lives on the phone).
+        await page.evaluate("localStorage.setItem('marielisa-login-guard', JSON.stringify({ failures: 0, lockedUntil: Date.now() - 1 }))")
+        await page.reload()
+        await wait_screen(page, "screen-shop")
+        await go(page, "login")
+        await wait_screen(page, "screen-login")
+        await tap(page, "demo-u-seller")
+        await tap(page, "login-submit")
+        await wait_screen(page, "screen-new-sale")
+        check("H2: pasado el minuto se puede entrar y el contador vuelve a 0",
+              (await page.evaluate("JSON.parse(localStorage.getItem('marielisa-login-guard')).failures")) == 0)
 
         check("Ninguna pantalla es más ancha que el teléfono", not WIDE, ", ".join(WIDE))
         errors = console + (await page.evaluate("window.__errors || []"))

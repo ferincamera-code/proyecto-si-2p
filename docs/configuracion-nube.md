@@ -1,6 +1,6 @@
 # Guía paso a paso, sin terminal: GitHub, Expo Snack, Supabase, Gemini y la política publicada
 
-**Marielisa App (Expo SDK 54)** · 06/12/2026, actualizada el 07/12/2026 con lo aprendido al configurarla · Todo se hace desde el navegador, salvo la alternativa opcional del paso 3 (túnel), que necesita un computador con Node. Tiempo estimado: 60 minutos.
+**Marielisa App (Expo SDK 54)** · 06/12/2026, actualizada el 07/12/2026 con lo aprendido al configurarla y el 13/12/2026 para la versión 2.1.0 (sección 10) · Todo se hace desde el navegador, salvo la alternativa opcional del paso 3 (túnel), que necesita un computador con Node. Tiempo estimado: 60 minutos.
 Los nombres de los botones pueden cambiar un poco; si no encuentran uno, busquen la palabra en negrita.
 
 **Orden recomendado:** 1) subir el proyecto a GitHub → 2) abrir la app en **Expo Snack** en **modo demostración** (ya se puede ver con Expo Go) → 3) *(opcional)* túnel para una clase → 4) publicar la política de privacidad → 5) crear la base en Supabase → 6) Gemini y la función del asistente → 7) conectar la app a Supabase → 8) probar.
@@ -194,3 +194,25 @@ update public.profiles p set role = 'inventory', full_name = 'Nombre Encargada' 
 - Política completada y publicada el 06/12/2026: https://proyecto-si-2p.ferincamera.workers.dev/privacidad.html
 - Configurar un SMTP propio para la recuperación de contraseña por correo (paso 5.3.2).
 - **Si más adelante piden Google Play:** con Expo se genera el archivo de la tienda con **EAS Build** (expo.dev, plan gratuito con cola) y se sigue `skill/mobile-app-builder/references/checklist-google-play.md`. Una cuenta personal de Play Console exige una prueba cerrada con 12 testers durante 14 días.
+
+## 10. Actualizar a la versión 2.1.0 (13/12/2026)
+
+Hallazgos de la prueba cerrada: asistente de la clienta (HU-21), "Contactar a Marielisa", bloqueo tras 5 contraseñas incorrectas, carrito y logo en la cabecera del Catálogo y política de privacidad 1.1. **Orden: primero la base, luego la función, al final la app** (así la app nueva nunca llama a una función vieja).
+
+1. **Base de datos:** Supabase → **SQL Editor** → **New query** → peguen todo `supabase/actualizacion-2.1.0.sql` → **Run**. Debe decir **Success. No rows returned**. Si lo ejecutan dos veces no pasa nada. *(No vuelvan a ejecutar `schema.sql`: borraría la base.)*
+2. **Comprobar:** en una consulta nueva, `select key, value from settings where key in ('customer_ai_daily_limit', 'privacy_version');` debe mostrar `10` y `1.1`.
+3. **Edge Function:** **Edge Functions** → `assistant` → pestaña **Code** (o **Edit function**) → borren todo, peguen `supabase/functions/assistant/index.ts` de la versión 2.1.0 → **Deploy**. Los secretos (`GEMINI_API_KEY`) no cambian.
+4. **GitHub:** suban los archivos cambiados del zip en sus mismas carpetas (**Add file → Upload files**). Cloudflare publica sola la política 1.1 (`web/privacidad.html`).
+5. **Snack:** reemplacen los archivos de la lista de cambios (pegando el contenido completo de cada uno) y creen `src/core/customerAssistant.js`, `src/core/loginGuard.js` y `src/screens/CustomerAssistantScreen.js` → **Save**.
+6. **Probar con Expo Go:**
+   - Al entrar, cada cuenta vuelve a aceptar la política (versión 1.1).
+   - Como clienta: pestaña **Asistente** → "¿Hay Date Night Dress en talla M?" (etiqueta **Generado por IA**), "¿Cómo va mi pedido?" y "¿A qué hora abren?" (debe decir "No tengo esa información" y mostrar **Contactar a Marielisa**).
+   - Como vendedora: el asistente del personal responde igual que antes y no aparece la pestaña de la clienta.
+   - En Ingresar, 5 contraseñas incorrectas seguidas muestran "Demasiados intentos. Espera 1 minuto."
+7. **Límite de las clientas:** para cambiarlo, `update settings set value = '15' where key = 'customer_ai_daily_limit';` en el SQL Editor.
+
+| Síntoma | Qué revisar |
+|---|---|
+| La clienta ve "No tienes acceso al asistente" | Falta el paso 1 (la base todavía tiene la regla anterior: solo personal). |
+| La clienta siempre recibe "respuesta calculada sin IA" | Falta el paso 3 o en **Logs** de la función hay errores; con la función anterior la clienta no tiene contexto. |
+| Todas deben aceptar la política otra vez | Es lo esperado: la versión 1.1 explica el asistente de la clienta (D83). |

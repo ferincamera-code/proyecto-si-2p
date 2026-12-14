@@ -161,7 +161,8 @@ create table public.ai_usage (
 insert into public.settings (key, value) values
   ('low_stock_threshold', '3'),       -- HU-12 (SUPUESTO)
   ('ai_daily_limit', '30'),           -- HU-14 (SUPUESTO)
-  ('privacy_version', '1.0'),         -- HU-15
+  ('customer_ai_daily_limit', '10'),  -- HU-21 (SUPUESTO)
+  ('privacy_version', '1.1'),         -- HU-15 (1.1: asistente de la clienta)
   ('duplicate_window_minutes', '10'), -- HU-10
   ('shipping_fee', '5.00'),           -- HU-08 C7 (SUPUESTO)
   ('order_payment_hours', '48'),      -- HU-08 C5 (SUPUESTO)
@@ -554,24 +555,34 @@ language sql stable security definer set search_path = public as $$
   where public.is_staff() and p.role in ('admin', 'seller', 'inventory')
 $$;
 
--- HU-14 C6: cuenta una consulta al asistente; devuelve allowed=false al llegar al límite diario.
+-- HU-14 C6 y HU-21 C6–C7: cuenta una consulta al asistente y devuelve el modo según el perfil de quien
+-- llama. El modo nunca viene del teléfono: una clienta siempre recibe 'customer'.
 create or replace function public.consume_ai_quota() returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
-  v_limit integer := public.setting_int('ai_daily_limit', 30);
+  v_mode text;
+  v_limit integer;
   v_day date := (now() at time zone 'America/Guayaquil')::date;
   v_count integer;
 begin
-  if auth.uid() is null or not public.is_staff() then
+  if auth.uid() is not null and public.is_staff() then
+    v_mode := 'staff';
+    v_limit := public.setting_int('ai_daily_limit', 30);
+  elsif auth.uid() is not null and exists (
+    select 1 from public.profiles where id = auth.uid() and active and role = 'customer'
+  ) then
+    v_mode := 'customer';
+    v_limit := public.setting_int('customer_ai_daily_limit', 10);
+  else
     raise exception 'No tienes acceso al asistente' using errcode = '42501';
   end if;
   insert into public.ai_usage as u (user_id, day, count) values (auth.uid(), v_day, 1)
   on conflict (user_id, day) do update set count = u.count + 1 where u.count < v_limit
   returning count into v_count;
   if not found then
-    return jsonb_build_object('allowed', false, 'used', v_limit, 'limit', v_limit);
+    return jsonb_build_object('allowed', false, 'used', v_limit, 'limit', v_limit, 'mode', v_mode);
   end if;
-  return jsonb_build_object('allowed', true, 'used', v_count, 'limit', v_limit);
+  return jsonb_build_object('allowed', true, 'used', v_count, 'limit', v_limit, 'mode', v_mode);
 end;
 $$;
 
@@ -608,8 +619,76 @@ language sql stable security definer set search_path = public as $$
     'bank_account_type', (select value from public.settings where key = 'bank_account_type'),
     'bank_account_number', (select value from public.settings where key = 'bank_account_number'),
     'bank_account_holder', (select value from public.settings where key = 'bank_account_holder'),
-    'privacy_version', (select value from public.settings where key = 'privacy_version')
+    'privacy_version', (select value from public.settings where key = 'privacy_version'),
+    'customer_ai_daily_limit', public.setting_int('customer_ai_daily_limit', 10)
   )
+$$;
+
+-- HU-21 C9: contexto del asistente de la clienta, armado en el servidor con la sesión de quien pregunta.
+-- Solo el catálogo público (Disponible/Agotada), las reglas de compra y SUS pedidos; nunca cantidades exactas.
+create or replace function public.customer_assistant_context() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null or not exists (select 1 from public.profiles where id = v_uid and active and role = 'customer') then
+    raise exception 'El asistente de la clienta es solo para clientas' using errcode = '42501';
+  end if;
+  perform public.expire_overdue_orders();
+  return jsonb_build_object(
+    'tienda', jsonb_build_object(
+      'nombre', 'Marielisa Taller de Modas',
+      'ciudad', 'Babahoyo, Ecuador',
+      'contacto', 'Instagram @marielisa.ec (botón "Contactar a Marielisa")'),
+    'reglas_de_compra', jsonb_build_object(
+      'como_comprar', 'Elige la prenda, la talla y el color, agrégala al carrito, elige envío o retiro en tienda y confirma el pedido con tu cuenta.',
+      'pago', 'Solo por transferencia bancaria. Al confirmar el pedido, la app muestra los datos de la cuenta. Luego subes la foto o captura del comprobante en el pedido (hasta 5 MB) y la tienda verifica el pago.',
+      'plazo_para_pagar_horas', public.setting_int('order_payment_hours', 48),
+      'envio', 'Envío a domicilio con tarifa fija.',
+      'tarifa_envio_usd', public.setting_num('shipping_fee', 5),
+      'retiro_en_tienda', 'Sin costo, en Flores entre Malecón y General Barona, Babahoyo.'),
+    'catalogo', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'prenda', p.name,
+        'categoria', case p.category
+          when 'vestido' then 'Vestidos' when 'blusa' then 'Blusas' when 'corset' then 'Corsets'
+          when 'conjunto' then 'Conjuntos' when 'pantalon' then 'Pantalones' when 'falda' then 'Faldas'
+          when 'body' then 'Bodies' else 'Accesorios' end,
+        'precio_usd', p.price,
+        'tallas_y_colores', (
+          select coalesce(jsonb_agg(jsonb_build_object(
+            'talla', v.size, 'color', v.color,
+            'disponibilidad', case when v.stock <= 0 then 'Agotada' else 'Disponible' end
+          ) order by v.color, v.id), '[]'::jsonb)
+          from public.product_variants v where v.product_id = p.id and v.active)
+      ) order by p.name)
+      from public.products p where p.active), '[]'::jsonb),
+    'mis_pedidos', coalesce((
+      select jsonb_agg(x.pedido order by x.created_at desc)
+      from (
+        select o.created_at, jsonb_strip_nulls(jsonb_build_object(
+          'numero', '#' || lpad(o.id::text, greatest(4, length(o.id::text)), '0'),
+          'fecha', to_char(o.created_at at time zone 'America/Guayaquil', 'YYYY-MM-DD'),
+          'estado', case o.status
+            when 'pending_payment' then 'Pendiente de pago' when 'payment_review' then 'Pago por verificar'
+            when 'paid' then 'Pagado' when 'shipped' then 'Enviado' when 'ready_for_pickup' then 'Listo para retirar'
+            when 'delivered' then 'Entregado' else 'Cancelado' end,
+          'entrega', case o.delivery_method when 'shipping' then 'Envío' else 'Retiro en tienda' end,
+          'total_usd', o.total,
+          'prendas', (
+            select coalesce(jsonb_agg(jsonb_build_object(
+              'prenda', i.product_name, 'talla', i.size, 'color', i.color, 'cantidad', i.quantity) order by i.id), '[]'::jsonb)
+            from public.order_items i where i.order_id = o.id),
+          'motivo_rechazo', case when o.status = 'pending_payment' then o.rejection_reason end,
+          'pagar_antes_de', case when o.status = 'pending_payment' then o.payment_due_at end
+        )) as pedido
+        from public.orders o
+        where o.customer_id = v_uid
+        order by o.created_at desc
+        limit 20
+      ) x), '[]'::jsonb)
+  );
+end;
 $$;
 
 -- Cancela un pedido y devuelve sus unidades al stock (uso interno).
@@ -963,7 +1042,7 @@ grant execute on function public.my_role(), public.is_staff(), public.setting_in
   public.accept_privacy(text), public.staff_directory(), public.consume_ai_quota(),
   public.place_order(jsonb, text, text, uuid), public.submit_payment_proof(bigint, text),
   public.review_payment(bigint, boolean, text), public.set_order_status(bigint, text),
-  public.cancel_order(bigint), public.delete_my_account()
+  public.cancel_order(bigint), public.delete_my_account(), public.customer_assistant_context()
   to authenticated;
 -- El catálogo y los datos de la tienda también los ven visitantes sin cuenta (HU-07).
 grant execute on function public.catalog(), public.store_info(), public.expire_overdue_orders(),

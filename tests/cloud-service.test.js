@@ -212,3 +212,23 @@ test('La sesión se guarda con AsyncStorage y se renueva solo con la app en pant
   listeners[0]('active');
   assert.deepEqual(client.calls.filter((c) => c.auto).map((c) => c.auto), ['stop', 'start']);
 });
+
+test('HU-21 C6 y C9: el asistente de la clienta solo envía la pregunta (ni contexto ni modo)', async () => {
+  let sent;
+  const { instance } = await api({
+    invoke: async (name, opts) => {
+      sent = { name, body: opts.body };
+      return { data: { text: 'No tengo esa información.', unknown: true, mode: 'customer' }, error: null };
+    },
+  });
+  const answer = await instance.askCustomerAssistant('¿A qué hora abren?');
+  assert.deepEqual(sent, { name: 'assistant', body: { question: '¿A qué hora abren?' } });
+  assert.deepEqual(answer, { text: 'No tengo esa información.', ai: true, unknown: true });
+});
+
+test('HU-21: la clienta lee su límite diario en los datos de la tienda', async () => {
+  const { instance } = await api({ rpc: { store_info: { data: { shipping_fee: 5, order_payment_hours: 48, privacy_version: '1.1', customer_ai_daily_limit: 10 }, error: null } } });
+  const info = await instance.getStoreInfo();
+  assert.equal(info.customerAiDailyLimit, 10);
+  assert.equal(info.privacyVersion, '1.1');
+});

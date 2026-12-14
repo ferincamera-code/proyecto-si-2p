@@ -250,6 +250,9 @@ function Main() {
   const activeTab = ROUTES[route.name]?.tab;
   const showLogin = !user && !['login', 'registro', 'recuperar'].includes(route.name);
   const demo = apiRef.current?.mode === 'demo';
+  // H6 of the closed test: on the Catalog, the "M" logo next to the title and the cart on the right.
+  const inCatalog = route.name === 'catalogo';
+  const showHeaderCart = inCatalog && !isStaff(user);
 
   return (
     <View style={styles.app}>
@@ -258,6 +261,11 @@ function Main() {
           <Pressable onPress={onHeaderBack} accessibilityRole="button" accessibilityLabel="Volver" hitSlop={10} testID="header-back" style={styles.back}>
             <Ionicons name="arrow-back" size={24} color={colors.ink} />
           </Pressable>
+        ) : null}
+        {inCatalog ? (
+          <View style={styles.logo} accessibilityLabel="Marielisa" testID="header-logo">
+            <Text style={styles.logoLetter}>M</Text>
+          </View>
         ) : null}
         <Text style={styles.title} numberOfLines={1} accessibilityRole="header" testID="header-title">
           {header.title}
@@ -271,6 +279,22 @@ function Main() {
           <View style={styles.demoFlag} accessibilityLabel="Modo demostración: datos ficticios guardados en este teléfono">
             <Text style={styles.demoText}>DEMO</Text>
           </View>
+        ) : null}
+        {showHeaderCart ? (
+          <Pressable
+            onPress={() => go('carrito', null, { reset: true })}
+            accessibilityRole="button"
+            accessibilityLabel={cartItems ? `Carrito, ${cartItems} prendas` : 'Carrito'}
+            hitSlop={8}
+            testID="header-cart"
+          >
+            <Ionicons name="bag-outline" size={24} color={colors.ink} />
+            {cartItems ? (
+              <View style={styles.headerCount}>
+                <Text style={styles.tabCountText} testID="header-cart-count">{cartItems}</Text>
+              </View>
+            ) : null}
+          </Pressable>
         ) : null}
       </View>
       {!online ? (
@@ -343,6 +367,9 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingBottom: 10, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.line },
   back: { padding: 2 },
   title: { flex: 1, color: colors.ink, fontSize: 18, fontWeight: '700' },
+  logo: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
+  logoLetter: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  headerCount: { position: 'absolute', top: -6, right: -10, backgroundColor: colors.brand, borderRadius: 9, minWidth: 18, height: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   headerLink: { color: colors.brand, fontWeight: '700', fontSize: 16 },
   demoFlag: { backgroundColor: colors.warnSoft, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
   demoText: { color: colors.warn, fontWeight: '800', fontSize: 11 },

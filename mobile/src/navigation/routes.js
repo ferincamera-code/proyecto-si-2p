@@ -9,12 +9,13 @@ export const ROUTES = {
   login: { title: 'Iniciar sesión', auth: 'public', back: 'catalogo' },
   recuperar: { title: 'Recuperar contraseña', auth: 'public', back: 'login' },
   registro: { title: 'Crear cuenta', auth: 'public', back: 'catalogo' },
-  catalogo: { title: 'Marielisa · Catálogo', tab: 'catalogo', auth: 'public' },
+  catalogo: { title: 'Catálogo', tab: 'catalogo', auth: 'public' }, // H6: the "M" logo goes next to it
   'tienda-prenda': { title: 'Prenda', tab: 'catalogo', auth: 'public', back: 'catalogo' },
   carrito: { title: 'Carrito', tab: 'carrito', auth: 'public' },
   pedido: { title: 'Pedido', tab: 'mis-pedidos', auth: 'customer', back: 'mis-pedidos' },
   'mis-pedidos': { title: 'Mis pedidos', tab: 'mis-pedidos', auth: 'customer' },
   cuenta: { title: 'Mi cuenta', tab: 'cuenta', auth: 'customer' },
+  'asistente-clienta': { title: 'Asistente', tab: 'asistente-clienta', auth: 'customer' }, // HU-21
   pedidos: { title: 'Pedidos de la app', tab: 'ventas', auth: 'staff', back: 'ventas' },
   'gestion-pedido': { title: 'Pedido', tab: 'ventas', auth: 'staff', back: 'pedidos' },
   'aceptar-politica': { title: 'Política de privacidad', auth: 'session' },
@@ -45,6 +46,7 @@ export const STAFF_TABS = [
 export const CUSTOMER_TABS = [
   ['catalogo', 'Catálogo', 'shirt-outline'],
   ['carrito', 'Carrito', 'bag-outline'],
+  ['asistente-clienta', 'Asistente', 'sparkles-outline'], // HU-21: only for customers with an account
   ['mis-pedidos', 'Mis pedidos', 'receipt-outline'],
   ['cuenta', 'Cuenta', 'person-outline'],
 ];

@@ -31,6 +31,7 @@ const TEXT_SETTINGS = ['privacyVersion', 'bankName', 'bankAccountType', 'bankAcc
 
 const mapOrder = (o) => ({
   id: o.id,
+  customerId: o.customer_id,
   status: o.status,
   deliveryMethod: o.delivery_method,
   customerName: o.customer_name,
@@ -302,6 +303,7 @@ export function createCloudApi(
         bankAccountNumber: info.bank_account_number,
         bankAccountHolder: info.bank_account_holder,
         privacyVersion: info.privacy_version,
+        customerAiDailyLimit: Number(info.customer_ai_daily_limit ?? 10),
       };
     },
 
@@ -503,31 +505,43 @@ export function createCloudApi(
       return row?.count || 0;
     },
 
-    /** Calls the `assistant` Edge Function (Gemini). The API key never reaches the phone. */
+    /** Calls the `assistant` Edge Function (Gemini) for the staff (HU-14). The API key never reaches the phone. */
     async askAssistant(question, context) {
-      requireOnline();
-      let timer;
-      const timeout = new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new AppError('ai_unavailable', 'El asistente no está disponible; respuesta calculada sin IA')), aiTimeoutMs);
-      });
-      const call = client.functions.invoke('assistant', { body: { question, context } }).then(async ({ data, error }) => {
-        if (error) {
-          const status = error.context?.status;
-          if (status === 429) throw new AppError('ai_limit', 'Llegaste al límite de consultas de hoy');
-          if (status === 403) throw new AppError('forbidden', 'No tienes acceso al asistente');
-          throw new AppError('ai_unavailable', 'El asistente no está disponible; respuesta calculada sin IA');
-        }
-        if (!data?.text) throw new AppError('ai_unavailable', 'El asistente no está disponible; respuesta calculada sin IA');
-        return { text: data.text, ai: true };
-      });
-      try {
-        return await Promise.race([call, timeout]);
-      } catch (error) {
-        if (error instanceof AppError) throw error;
-        throw new AppError('ai_unavailable', 'El asistente no está disponible; respuesta calculada sin IA');
-      } finally {
-        clearTimeout(timer);
-      }
+      return invokeAssistant({ question, context });
+    },
+
+    /**
+     * HU-21: the same Edge Function for customers. Only the question is sent: the server checks the
+     * session, decides the mode by the profile and builds the customer's context itself.
+     */
+    async askCustomerAssistant(question) {
+      return invokeAssistant({ question });
     },
   };
+
+  async function invokeAssistant(body) {
+    requireOnline();
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new AppError('ai_unavailable', 'El asistente no está disponible; respuesta calculada sin IA')), aiTimeoutMs);
+    });
+    const call = client.functions.invoke('assistant', { body }).then(async ({ data, error }) => {
+      if (error) {
+        const status = error.context?.status;
+        if (status === 429) throw new AppError('ai_limit', 'Llegaste al límite de consultas de hoy');
+        if (status === 403) throw new AppError('forbidden', 'No tienes acceso al asistente');
+        throw new AppError('ai_unavailable', 'El asistente no está disponible; respuesta calculada sin IA');
+      }
+      if (!data?.text) throw new AppError('ai_unavailable', 'El asistente no está disponible; respuesta calculada sin IA');
+      return { text: data.text, ai: true, ...(data.unknown ? { unknown: true } : {}) };
+    });
+    try {
+      return await Promise.race([call, timeout]);
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      throw new AppError('ai_unavailable', 'El asistente no está disponible; respuesta calculada sin IA');
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 }
