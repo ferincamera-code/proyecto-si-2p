@@ -38,7 +38,7 @@ Gravedad: 4 crítico · 3 alto · 2 medio · 1 bajo.
 2. Las correcciones las hizo el agente con el skill `mobile-app-builder` (bitácora, fila 23): primero la historia HU-21 (Etapa 2), luego el código, las pruebas y la política de privacidad 1.1.
 3. El equipo revisó el resultado (pruebas, revisión de secretos y que el contexto de la clienta no tenga cantidades ni datos de otras personas), lo instaló en Supabase, GitHub y Snack, y lo probó en un iPhone.
 4. Cada issue se cerró con la versión que lo corrige; H3 se cerró como "no planificado" con su motivo.
-5. Los 3 testers volvieron a probar la versión 2.1.0 y confirmaron al equipo, por mensaje, que lo que reportaron quedó corregido (13/12/2026). Evidencia: `docs/evidencia/avance3/verificacion-testers/` (capturas de sus mensajes).
+5. Los 3 testers volvieron a probar la versión 2.1.0 y confirmaron al equipo, por mensaje, que lo que reportaron quedó corregido (13/12/2026). Esas confirmaciones fueron mensajes privados y no se publican en el repositorio, que es público; la evidencia de cada corrección son los issues cerrados con su versión y las capturas de la versión 2.1.0 en `docs/evidencia/version-2.1.0/iphone/`.
 
 ## 4. Lo que aprendimos
 
