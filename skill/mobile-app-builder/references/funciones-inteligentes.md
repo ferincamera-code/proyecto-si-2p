@@ -53,3 +53,7 @@ Ventajas frente a dejar que el modelo consulte la base de datos con *function ca
 
 Si el asistente tiene un modo por reglas, evalúa **primero** las preguntas fuera de alcance (competencia, datos de clientas) y responde "No tengo esa información". Cada criterio "no inventa cifras" necesita una prueba con una pregunta que se parezca a una permitida (por ejemplo, "¿cuánto vendió la competencia?" frente a "¿cuánto se vendió?").
 
+## Asistente para clientes (agregado en v2.0.0)
+
+Si los clientes finales también tienen un asistente, el **servidor** arma su contexto con la sesión de quien pregunta: catálogo público con disponibilidad ("Disponible"/"Agotada", sin cantidades), reglas de compra y solo sus propios pedidos. El modo (personal o cliente) lo decide el servidor según el perfil, nunca el teléfono. Si no sabe algo, responde "No tengo esa información" y ofrece un botón de contacto con el negocio. Agrega pruebas que verifiquen que el contexto no tiene cantidades ni datos de otros clientes y que un cliente no obtiene el modo del personal.
+

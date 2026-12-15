@@ -3,7 +3,7 @@ name: mobile-app-builder
 description: Guía al agente por el ciclo completo de una app móvil para cualquier negocio digital (pyme, emprendimiento, unidad universitaria) — descubrimiento, requisitos, diseño, construcción, pruebas y publicación — como PWA instalable o como app Android/iOS con Expo, incluida la publicación en Google Play. Úsalo cuando el usuario quiera crear, planificar, programar, probar o publicar una app móvil o web instalable para un negocio, o pida historias de usuario, prototipos, política de privacidad o ficha de tienda para una app.
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "2.0.1"
   idioma: es
   autores: "Equipo del proyecto SI 2P 2026"
 ---
@@ -53,6 +53,7 @@ En ambas rutas el backend recomendado es **Supabase** (base de datos, inicio de 
    - Registra los enlaces en la sección "Referencias del negocio" de `docs/caso-negocio.md` (o "Sin referencias" si quedó en blanco).
    - Con lo obtenido, no repitas en la entrevista preguntas ya respondidas por los enlaces.
 2. **Pregunta cómo trabajará el equipo** (en el mismo primer mensaje o el siguiente): ¿alguien programa?, ¿usan la terminal o solo la web de GitHub?, ¿qué computador tienen? La respuesta decide la ruta tecnológica de la Etapa 3. No asumas conocimientos técnicos: si el usuario no sabe qué es un "stack", explícalo en una frase.
+   - **Pregunta qué necesita la clienta o el cliente final para comprar sin escribir por mensaje** (consultar tallas o stock, contactar al negocio, seguir su pedido). Esas necesidades suelen ser las que piden los testers si no están en el MVP.
    - **Pregunta también cómo se debe probar o entregar la app** (lo exige el profesor o el cliente): enlace web, Expo Go, APK, Google Play o App Store, y con qué teléfonos (Android, iPhone). Si no lo saben, márcalo como `SUPUESTO` y pide que lo confirmen antes de la Etapa 3: cambiar de ruta después obliga a rehacer la interfaz.
 3. Entrevista al usuario con las preguntas de `references/entrevista-descubrimiento.md`. Haz **máximo 4 preguntas por mensaje** y adapta las siguientes a las respuestas.
 4. Identifica: negocio, problema principal, usuario objetivo (y usuarios secundarios), situación actual (cómo lo resuelven hoy), propuesta de valor, modelo de ingresos.
@@ -99,7 +100,7 @@ En ambas rutas el backend recomendado es **Supabase** (base de datos, inicio de 
 1. Crea el proyecto base:
    - Ruta A0: crea a mano `index.html`, `manifest.webmanifest`, `sw.js`, `css/`, `js/core/` (lógica pura), `js/services/` (datos) y `js/views/` (pantallas), partiendo de `assets/pwa-base/`.
    - Ruta A: ejecuta `scripts/crear_proyecto_pwa.sh <nombre>` o copia `assets/pwa-base/` (manifest, service worker, estructura).
-   - Ruta B: `npx create-expo-app@latest app` y configura `app.json` (nombre, `android.package`, `ios.bundleIdentifier`). Si se usará Expo Snack, sigue "Ruta B sin terminal" en `references/arquitectura-y-stack.md` (sin `main` propio ni `index.js`, sin polyfill de URL, fotos con respaldo en una URL pública).
+   - Ruta B: `npx create-expo-app@latest app` y configura `app.json` (nombre, `android.package`, `ios.bundleIdentifier`). Si se usará Expo Snack, sigue "Ruta B sin terminal" en `references/arquitectura-y-stack.md` (sin `main` propio ni `index.js`, sin polyfill de URL, fotos con respaldo en una URL pública). Al entregar el código para Snack, incluye `docs/subir-a-snack.md` con la lista de cada archivo y su ruta exacta (por ejemplo `core/reservas.js`), cómo crear carpetas en Snack y qué archivos no se suben.
    - En cualquier ruta, separa desde el inicio la **lógica pura** (`core/`) de la **interfaz de datos** (`services/api.js`): si la ruta cambia, ambas se reutilizan sin cambios.
 2. Aplica las convenciones de `references/convenciones-codigo.md` (estructura de carpetas, nombres, manejo de errores, variables de entorno).
 3. **Modo demostración:** haz que la app funcione sin backend con datos de ejemplo ficticios guardados en el navegador, detrás de la misma interfaz de servicio que usará la nube. Así la app se puede probar y mostrar desde el primer día, y la conexión real es solo configuración.
@@ -136,10 +137,13 @@ En ambas rutas el backend recomendado es **Supabase** (base de datos, inicio de 
 3. Publica según la ruta:
    - Ruta A (PWA): sigue `references/publicacion-pwa.md`. Ejecuta `python3 scripts/verificar_pwa.py <carpeta-build>` antes de desplegar.
    - Ruta A + Google Play (TWA) o Ruta B: sigue `references/checklist-google-play.md` (cuenta, firma, prueba cerrada con 12 testers durante 14 días si la cuenta es personal, acceso a producción).
+   - Ruta B **entregada con Expo Go** (por ejemplo, porque lo pide el profesor o el cliente): sigue `references/publicacion-expo-go.md`, que traduce cada paso de Google Play a su equivalente en Expo (cuenta de expo.dev, proyecto guardado en Snack, testers como miembros de la cuenta, versión final como "producción").
 4. Guarda en `docs/publicacion.md` enlaces, capturas y fechas de cada paso.
 5. Las acciones que requieren la cuenta del usuario (pagos, firma con su cuenta, envío a la tienda) **las hace el usuario**: dale los pasos exactos y espera su confirmación.
 
-**Criterio de salida:** app accesible desde una URL pública o desde Google Play (prueba cerrada o producción), con política de privacidad publicada.
+6. **Prueba cerrada:** cada hallazgo de los testers se registra como issue con la plantilla `assets/plantilla-issue-defecto.yml` (en `.github/ISSUE_TEMPLATE/`), se decide (corregir o justificar), se corrige en una versión nueva siguiendo las etapas 2 a 5 si es una función nueva, y se cierra el issue con la versión. El tester vuelve a probar y el equipo guarda su confirmación como evidencia.
+
+**Criterio de salida:** app accesible desde una URL pública, desde Google Play o desde Expo Go (prueba cerrada o producción), con política de privacidad publicada y los hallazgos de la prueba cerrada cerrados.
 
 ## Recursos del skill
 
@@ -151,6 +155,7 @@ En ambas rutas el backend recomendado es **Supabase** (base de datos, inicio de 
 - `references/pruebas-y-seguridad.md` — plan de pruebas y lista de seguridad.
 - `references/publicacion-pwa.md` — requisitos de instalabilidad y despliegue.
 - `references/checklist-google-play.md` — lista de verificación de Google Play.
+- `references/publicacion-expo-go.md` — equivalencias de Google Play con Expo Go y pasos de la prueba cerrada con Expo.
 - `assets/` — plantillas de caso de negocio, bitácora, wireframe, política de privacidad y base PWA.
 - `scripts/` — creación del proyecto PWA, detección de secretos, verificación de PWA, prueba local de SQL (`probar_sql_local.sh`) y validación del propio skill.
 - `assets/supabase-stub.sql` — simulación mínima de Supabase (auth, storage, roles) para probar esquemas en local.

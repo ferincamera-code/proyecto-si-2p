@@ -2,6 +2,33 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [2.0.1] — Avance 3: observaciones de la prueba de portabilidad
+
+Prueba de portabilidad del 15/12/2026 con el equipo par (Sebastián Zhindon y Francisco Pazmiño), que usó el skill v2.0.0 con una sola ayuda del equipo autor (el nombre del skill) para crear la app de un **gimnasio** (reserva de clases) y la abrió en Expo Go en un iPhone en unos 25 minutos. A la pregunta de facilidad respondieron «2, no muy difícil» y dijeron que las preguntas ayudaron a entender el negocio. Detalle en `docs/avance3/portabilidad/hoja-observaciones.md`.
+
+### Agregado
+- **Etapa 4 y "Ruta B sin terminal" (O2):** al entregar para Snack, el agente incluye `docs/subir-a-snack.md` con cada archivo y su ruta exacta, cómo crear carpetas en Snack, qué no se sube (`*.test.js`) y que el `package.json` de Snack no se reemplaza. El equipo par dijo que "lo confuso pudo ser la subida a Snack" y su primer intento falló porque `reservas.js` no estaba en `core/`.
+- `references/convenciones-codigo.md` (O4): nombres de pestañas de una línea en un teléfono angosto ("Mis reservas" se partió en dos líneas).
+
+### Sin cambios en el skill (con motivo)
+- **O1, nombre del skill:** el equipo par preguntó cómo se llamaba el skill. Se corrigió en la guía del equipo par (nombre visible y mensaje de ejemplo listo), no en el skill, porque una vez nombrado se activó solo.
+- **O3, marcador sin completar:** copiaron "[su negocio]" tal cual; el skill lo detectó y preguntó en vez de inventar, como pide la regla "Pregunta, no inventes". Se reescribió el mensaje de ejemplo de la guía.
+
+ — Avance 3: prueba cerrada, Expo Go como canal de entrega y asistente para clientes
+
+Lecciones de la prueba cerrada de Marielisa App con 3 testers y de la versión 2.1.0 de la app (bitácora, filas 22 a 24; Errores 18 y 19). Versión mayor porque la Etapa 6 cambia: ahora cubre entregar sin tienda (Expo Go) y cerrar la prueba cerrada con issues.
+
+### Agregado
+- `references/publicacion-expo-go.md`: equivalencias de cada requisito de Google Play con Expo Go, pasos de la prueba cerrada con testers como miembros de Expo y evidencias para la entrega.
+- `assets/plantilla-issue-defecto.yml`: plantilla de GitHub Issues para que los testers reporten defectos con versión, pasos, esperado, obtenido, gravedad del 1 al 4 y evidencia.
+- **Etapa 6, paso 6:** cerrar la prueba cerrada: issue por hallazgo, decidir (corregir o justificar), corregir en una versión nueva pasando por las etapas 2 a 5 si es una función nueva, cerrar con la versión y guardar la confirmación del tester.
+- **Etapa 1:** preguntar qué necesita el cliente final para comprar sin escribir por mensaje (los testers pidieron contacto y un asistente para clientas).
+- `references/arquitectura-y-stack.md`: regla de cuentas de Expo Go para testers (Error 18) y orden de despliegue base → función → app.
+- `references/funciones-inteligentes.md`: patrón del asistente para clientes con contexto armado en el servidor y modo decidido por el servidor.
+
+### Cambiado
+- **Etapa 6:** la Ruta B entregada con Expo Go remite a `publicacion-expo-go.md`; el criterio de salida acepta Expo Go y exige cerrar los hallazgos de la prueba cerrada.
+
 ## [1.4.0] — Avance 2, lecciones de la prueba con Expo Go
 
 Cambios tomados de la bitácora del equipo al construir y probar Marielisa App con Expo Go en un iPhone real (Errores 6 a 17 y mejoras S1 a S4).

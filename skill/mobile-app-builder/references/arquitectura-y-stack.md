@@ -109,9 +109,17 @@ Aprendido al probar una app real con Expo Go en un iPhone desde Snack (diciembre
 - **Punto de entrada:** Snack arranca desde `App.js`. No pongas `"main": "index.js"` ni un `index.js` con `registerRootComponent`: en el teléfono da "No default export of 'index.js' to render".
 - **Polyfill de URL:** Expo SDK 50 o posterior ya incluye `URL` estándar. No cargues `react-native-url-polyfill`: en Expo Go desde Snack hizo fallar `createClient` de supabase-js con "Invalid supabaseUrl: Provided URL is malformed".
 - **Imágenes incluidas en la app:** en Expo Go desde Snack pueden no cargar en el iPhone aunque se vean en la vista web. Da a cada foto un respaldo en una URL pública (el repositorio público o el hosting) y úsalo en el `onError` de `<Image>`; con el backend, las fotos vienen de su almacenamiento público.
+- **Lista para subir a Snack (agregado en v2.0.1):** cuando la app tenga más de un archivo, entrega `docs/subir-a-snack.md` con:
+  - cada archivo que va a Snack con su **ruta exacta**, igual a la de los `import` (si `App.js` dice `import … from './core/reservas'`, el archivo va en `core/reservas.js`);
+  - cómo crear una carpeta en Snack: crear o renombrar el archivo escribiendo `carpeta/archivo.js`, y borrar los `Untitled file.js` que queden vacíos;
+  - qué **no** se sube: archivos `*.test.js` y carpetas de pruebas (no hacen falta para abrir la app);
+  - que el `package.json` de Snack **no se reemplaza**: solo se agregan las dependencias que falten con *Add dependency*, aceptando la versión que propone Snack.
+  En la prueba de portabilidad, el equipo par generó una app correcta, pero su primer intento en Snack falló con "Unable to resolve module 'core/reservas.js'" porque subió el archivo fuera de su carpeta.
 - **Dos copias del código:** si Snack no se sincroniza con GitHub, cada cambio se hace en los dos lugares. Que el agente entregue los archivos completos (no fragmentos) para pegarlos con *Raw* → copiar → pegar, y un ZIP con las mismas rutas del repositorio para GitHub.
 - **Pruebas en el navegador:** si el recorrido automático compila la app con piezas de reemplazo, fuérzalo al modo demostración aunque `config.js` apunte al backend.
 - **Cuenta de desarrollador:** con Expo Go, la cuenta que se usa es la de **expo.dev**; Google Play ($25) solo hace falta para publicar en la tienda.
+- **Testers en Expo Go (desde el 12/05/2026):** Expo Go solo abre proyectos de la cuenta con la que se inicia sesión o de una organización de la que se es miembro. Cada tester necesita su cuenta de Expo y ser miembro; planifica las invitaciones antes de la prueba cerrada (`publicacion-expo-go.md`).
+- **Cambios de servidor y app en orden:** primero la base de datos, luego la función del servidor y al final la app, para que una app nueva nunca llame a una función vieja.
 
 ## Correos de inicio de sesión en Supabase (agregado en v1.4.0)
 

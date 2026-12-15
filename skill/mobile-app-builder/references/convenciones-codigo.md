@@ -43,3 +43,7 @@ En la Ruta B (Expo) usa `app/` de Expo Router para pantallas y la misma divisió
 
 Guarda la lógica pura (cálculos de stock, totales, permisos, validaciones) en `core/`, sin importar React, el navegador ni el backend, y toda lectura o escritura de datos detrás de una sola interfaz (`services/api.js`) con dos implementaciones: modo demostración y nube. Así un cambio de ruta (por ejemplo, de PWA a Expo) reutiliza la lógica, el modo demostración y sus pruebas sin cambios.
 
+
+## Textos cortos en la barra de pestañas (agregado en v2.0.1)
+
+Los nombres de las pestañas de la barra inferior deben caber en una línea en un teléfono angosto: una o dos palabras cortas, como máximo unos 10 caracteres (por ejemplo "Reservas" en lugar de "Mis reservas"). Revísalo en la captura del teléfono real antes de entregar. En la prueba de portabilidad, "Mis reservas" se partió en dos líneas en un iPhone.

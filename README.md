@@ -5,7 +5,7 @@ Equipo: Valeska Montecé y Fernanda Inca.
 
 ```
 .
-├── skill/mobile-app-builder/   # El skill (Producto 1), versión 1.4.0
+├── skill/mobile-app-builder/   # El skill (Producto 1), versión 2.0.1
 ├── mobile/                     # Marielisa App (Producto 2): React Native + Expo SDK 54, se prueba con Expo Go
 │   ├── App.js                  # arranque, acceso por perfil, encabezado y barra inferior
 │   ├── assets/                 # íconos y las 16 fotos de las prendas
@@ -42,6 +42,7 @@ Equipo: Valeska Montecé y Fernanda Inca.
 - **Política de privacidad pública:** https://proyecto-si-2p.ferincamera.workers.dev/privacidad.html
 - **Guía sin terminal:** `docs/configuracion-nube.md` (Snack, Supabase, Gemini, Cloudflare). Alternativa en clase: `cd mobile && npm install && npx expo start --tunnel`.
 - **Demo de 5 minutos:** `docs/demo-avance-2.md`.
+- **Avance 3 (versión 2.1.0):** informe de la prueba cerrada, ficha del proyecto en Expo, envío a producción y prueba de portabilidad con un equipo par (app de un gimnasio, skill 2.0.1) en `docs/avance3/`.
 
 ## Pruebas
 

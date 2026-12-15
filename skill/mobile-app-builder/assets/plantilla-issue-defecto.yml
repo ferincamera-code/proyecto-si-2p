@@ -1,0 +1,63 @@
+# Copiar a .github/ISSUE_TEMPLATE/defecto.yml del repositorio de la app y adaptar los perfiles.
+name: Reportar un defecto
+description: Algo de la app no funciona como dice la historia de usuario
+title: "[Defecto] "
+labels: ["defecto"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por probar la app. Usa datos inventados y no pongas datos personales reales ni contraseñas.
+  - type: input
+    id: version
+    attributes:
+      label: Versión y dispositivo
+      placeholder: "2.0.0 · iPhone · iOS 18"
+    validations:
+      required: true
+  - type: dropdown
+    id: perfil
+    attributes:
+      label: Perfil con el que probaste
+      options:
+        - Cliente sin cuenta
+        - Cliente con cuenta
+        - Personal
+        - Administración
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducir
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
+  - type: textarea
+    id: obtenido
+    attributes:
+      label: Resultado obtenido
+    validations:
+      required: true
+  - type: dropdown
+    id: gravedad
+    attributes:
+      label: Gravedad
+      options:
+        - "4 · Crítico: impide usar la app o expone datos"
+        - "3 · Alto: bloquea una historia de usuario"
+        - "2 · Medio: funciona, pero con error o confusión"
+        - "1 · Bajo: cosmético"
+    validations:
+      required: true
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Evidencia
+    validations:
+      required: true
